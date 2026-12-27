@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+type: software
+message: "Please cite the accompanying preprint when using this construction or its verification program."
+title: "A sharp bound for power domination in cubic graphs of girth at least five"
+version: "1.0.0"
+date-released: "2026-12-28"
+repository-code: "https://github.com/zxcipo753/sharp-power-domination-cubic-girth-five"
+authors:
+  - given-names: Peiwei
+    family-names: Wu
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+  - given-names: Qian
+    family-names: Peng
+    email: "qianpeng@student.unimelb.edu.au"
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+keywords:
+  - power domination
+  - cubic graphs
+  - girth
+  - zero forcing
+preferred-citation:
+  type: unpublished
+  status: preprint
+  title: "A sharp bound for power domination in cubic graphs of girth at least five"
+  authors:
+    - given-names: Peiwei
+      family-names: Wu
+      orcid: "https://orcid.org/0009-0008-3096-1669"
+    - given-names: Qian
+      family-names: Peng
+      email: "qianpeng@student.unimelb.edu.au"
+      orcid: "https://orcid.org/0009-0009-2486-2485"
+  year: 2026
+  month: 12
+  date-released: "2026-12-28"
+  version: "1.0.0"
+  url: "https://github.com/zxcipo753/sharp-power-domination-cubic-girth-five"

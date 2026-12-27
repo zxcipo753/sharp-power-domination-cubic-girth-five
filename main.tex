@@ -1,0 +1,609 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.12in,letterpaper]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{tikz}
+\usepackage[hidelinks,pdfencoding=auto]{hyperref}
+\hypersetup{pdftitle={A sharp bound for power domination in cubic graphs of girth at least five},
+  pdfauthor={Peiwei Wu and Qian Peng}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\gp}{\gamma_P}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\setlength{\emergencystretch}{1.5em}
+\clubpenalty=8000
+\widowpenalty=8000
+\raggedbottom
+
+\title{A sharp bound for power domination in\\ cubic graphs of girth at least five}
+\author{Peiwei Wu \and Qian Peng\thanks{Corresponding author: \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}}
+\date{December 28, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that every connected cubic graph $G$ of girth at least five
+satisfies $6\gp(G)\le |V(G)|+2$. For every integer $\ell\ge2$ we construct
+a graph of order $12\ell-2$ with power domination number $2\ell$.
+The proof gives a polynomial-time algorithm. Its main difficulty is that
+a step observing six vertices can leave four vertices requiring a seed
+of their own. We account for these sets by packing disjoint fort
+neighborhoods. The one local configuration that resists a change of seed
+also supplies the building block for equality.
+\end{abstract}
+
+\section{Introduction}
+
+A seed observes itself and its neighbors. Thereafter an observed vertex
+with exactly one unobserved neighbor can \emph{force} that neighbor,
+making it observed. A set of seeds is a \emph{power dominating set} if
+these rules eventually observe every vertex. The minimum size of such a
+set is the \emph{power domination number} $\gp(G)$. This model arose
+from the problem of placing monitoring devices in electrical
+networks~\cite{haynes}. All graphs in this paper are finite, simple and
+undirected.
+
+For connected cubic graphs of order $n$, Zhao, Kang and
+Chang~\cite{zhao} proved the bound $n/4$ under the claw-free hypothesis.
+Dorbec, Henning, L\"owenstein, Montassier and Raspaud~\cite[Theorem~2.1]{dorbec}
+proved the same bound for all connected cubic graphs other than $K_{3,3}$.
+Anderson and Kuenzel~\cite{anderson} obtained the sharp bound $n/6$ for
+claw-free, diamond-free cubic graphs. Their setting and ours are disjoint.
+In a cubic graph of girth at least five, every vertex is the center of
+an induced claw. We show that the same leading coefficient holds here,
+with a necessary additive correction.
+
+\begin{theorem}\label{thm:main}
+Let $G$ be a connected cubic graph of order $n$ and girth at least five.
+A power dominating set of size at most
+\[
+                      \left\lfloor\frac{n+2}{6}\right\rfloor
+\]
+can be found in polynomial time. For each integer $\ell\ge2$ there is
+such a graph with $n=12\ell-2$ and $\gp(G)=2\ell$.
+\end{theorem}
+
+The first seed observes exactly four vertices. We would like each later
+seed to gain at least six. A seed at distance two from the observed set
+does so, but it may isolate four vertices that still need a seed. Each
+such group would cost us another two units in the bound.
+
+Our proof works with a cubic graph on the remaining vertices. Its
+components have even order, and a component of order four corresponds
+to a \emph{fort} with all its outside neighbors already observed.
+We count these forts, and those still missing one outside neighbor,
+by a weighted packing. Rounding the packing weight down to an even
+integer allows one nearly completed fort to appear at no cost.
+The critical case is a step that creates a whole four-vertex component
+at once. We either change the seed or identify a piece attached by a
+single edge. We show why such a piece can be handled before the packing
+argument begins, and why copies of it force equality.
+
+\section{The residual graph}\label{sec:residual}
+
+Write $N[S]$ for the closed neighborhood of $S$ and $\cl(A)$ for the
+closure of an observed set $A$ under forces alone. Every force valid
+from a given set remains valid from a larger set unless its target is
+already observed. Replaying a sequence of forces thus proves both
+monotonicity and independence of the order of forcing. In particular,
+\[
+        \cl\bigl(\cl(A)\cup N[S]\bigr)=\cl\bigl(A\cup N[S]\bigr).
+\]
+We may add seeds successively and take closure after each addition.
+
+Fix $G$ as in Theorem~\ref{thm:main}. Let $O=\cl(O)$ be an observed set
+in which every vertex has an observed neighbor. This includes
+$O=\varnothing$. Write $U=V(G)\setminus O$. An observed vertex is
+\emph{interior} if all its neighbors are observed, and is a
+\emph{boundary vertex} otherwise. Every boundary vertex has exactly two
+neighbors in $U$, by cubicity and closure.
+
+Define $H=H(O)$ on $U$. Keep the edges of $G[U]$ as \emph{black} edges.
+For each boundary vertex add a \emph{blue} edge joining its two neighbors
+in $U$. If this duplicated a black edge, $G$ would contain a triangle.
+Two blue edges with the same endpoints would give a quadrangle. Thus
+$H$ is simple, and it is cubic since each incidence with $O$ has been
+replaced by one blue incidence.
+
+Seeding a vertex of $U$ observes it and its black neighbors. Observation
+then travels freely in either direction along a blue edge, by a force
+from its boundary vertex. An observed vertex in $U$ can force its last
+unobserved black neighbor. These rules give exactly the new observations
+in $G$, since they account for forces from both $O$ and $U$. They act
+separately in each component of $H$. When we rebuild $H$, a new boundary
+vertex joins two vertices of the same old component. Each newly observed
+vertex has an observed neighbor after the step, by the seed rule or by
+the force that reached it. Hence the assumptions on $O$ persist.
+
+\begin{proposition}\label{prop:relative}
+For any such $O$, a component $D$ of $H(O)$ of order $s$ can be
+observed in full using at most $(s+2)/6$ additional seeds in $D$.
+\end{proposition}
+
+We identify a component with its vertex set. By the degree sum formula
+every component has even order. Thus the \emph{gain} $k$, the number of
+newly observed vertices after adding seeds and taking closure, is even.
+We will prove Proposition~\ref{prop:relative} by induction on $s$.
+Taking $O=\varnothing$ gives the desired upper bound.
+
+\clearpage
+\section{Four-vertex forts}\label{sec:forts}
+
+A \emph{fort} is a nonempty set $F$ such that every vertex outside $F$
+adjacent to it has at least two neighbors in $F$. Every power dominating
+set meets $N[F]$, since otherwise there can be no first force into $F$.
+Fort neighborhoods also underlie the covering formulation of Smith and
+Hicks~\cite{smith}. We pack disjoint neighborhoods to count the cost of
+completing small residual components.
+
+Suppose $|F|=4$. Call its vertices \emph{labels}. Write $m=|E(G[F])|$
+and let $j_i$ be the numbers of neighbors in $F$ of its distinct outside
+neighbors. Counting incidences and then unordered pairs of labels gives
+\[
+        2m+\sum_i j_i=12,\qquad m+\sum_i\binom{j_i}{2}\le6 .
+\]
+Indeed, a pair cannot be adjacent and have a common neighbor, or have
+two common neighbors. Since $\binom{j_i}{2}\ge j_i/2$ for $j_i\ge2$,
+the inequality is tight and all $j_i=2$. Every pair is joined directly
+or through a unique outside vertex, called its \emph{port}. Two direct
+edges cannot meet, since the ends of the resulting path of length two
+could have neither representation.
+
+The edges incident to the four labels form a subdivision of $K_4$ in which the unsubdivided edges form a matching; additional port-to-port edges may occur.
+In fact, starting with all six edges subdivided once and joining the
+ports of each pair of opposite edges gives the Petersen graph.
+Write $P$ for the ports and $X=N[F]=F\cup P$. Thus $|P|=6-m$ with
+$0\le m\le2$. The third neighbor of a port lies outside $F$.
+
+We consider forts with $F\subseteq U$ and write $d=|P\cap U|$.
+An observed port has its third neighbor observed. The vertices in
+$X\cap U$ lie in one residual component, since each pair of labels is
+linked by a black edge, a blue edge or two black edges. We say the fort
+belongs to this component.
+
+\begin{lemma}\label{lem:finish}
+If $d\le3$, or if $m=0$ and $d=4$, one seed in $X\cap U$ makes every
+vertex in $X$ interior.
+\end{lemma}
+\begin{proof}
+On the four labels partition the pairs into the direct matching $M$,
+the pairs $B$ with observed ports, and the pairs $R$ with unobserved
+ports. Regard each as a graph on all four labels. Observation passes
+freely along $B$. Once all labels are observed, we can finish whenever
+the remaining unobserved ports correspond to a forest. A leaf label
+can force its only missing port, deleting one forest edge. Repeat, then
+let the ports force any unobserved third neighbors.
+
+If $B$ is connected, seed a label when $R$ is a forest, and otherwise
+seed a port on a cycle of $R$. There is at most one cycle in a simple
+graph with at most four edges. If $B$ has two components, some edge of
+$R$ crosses between them since $K_4-M$ is connected. Any cycle of $R$
+must also cross, since even a component of $B$ on three labels leaves
+too few pairs for a triangle of $R$ on those labels. Seed a crossing
+port, on the cycle if one exists. This starts both components and
+leaves a forest.
+
+With at least three components, $B$ has at most one edge. The hypotheses
+then force $m=2$ and $d=3$. Write $M=\{ab,cd\}$ and $B=\{bd\}$. Seeding
+$a$ observes $b$ and the ports for $ac,ad$. Observation passes from $b$
+to $d$, which forces $c$. The last port can now be forced as well.
+\end{proof}
+
+When $d=0$ the gain is exactly four. All the ports and their third
+neighbors were observed already, and the labels form a whole component
+of $H$.
+
+\section{Pieces with a single exit}\label{sec:pieces}
+
+Two configurations admit a useful reduction. Each has $6q-1$ vertices
+and can be completed with $q$ seeds. The extra observation across its
+only exit matters because the remainder may split into components, each
+with its own additive allowance in Proposition~\ref{prop:relative}.
+
+\paragraph{Five vertices.}
+If $d=1$, the labels and the one unobserved port form a set of five
+vertices in $H$. Its only exit is the third incidence of that port.
+Indeed, no observed port of this fort can have the unobserved port as
+its third neighbor. The exit can be black or blue. Seed the unobserved
+port. The graph $B$ of observed pairs is $K_4$ minus a matching and one
+more edge, hence connected. A cut isolating one label loses at most two
+edges and a cut into pairs loses at most three. Thus all four labels
+become observed, as does the far endpoint of the exit.
+
+\paragraph{Eleven vertices.}
+Let $J$ have direct edges $ab,cd$ and four ports, where a pair written
+next to a port denotes its two neighbors among the labels. Take
+\[
+             w=ac,\qquad t=bd,\qquad y=ad,\qquad z=bc .
+\]
+Add three vertices $h,x,v$ and the six edges
+\[
+                        hw,\ hx,\ xt,\ xv,\ vy,\ vz .
+\]
+In a copy of $J$ in $G$, the ten vertices other than $h$ have all three
+neighbors specified. Only $h$ has an external neighbor.
+Figure~\ref{fig:piece} separates the incidences at the labels from the
+remaining edges.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small},
+  labelvertex/.style={circle,draw,inner sep=0pt,minimum size=5mm},
+  port/.style={rectangle,draw,inner sep=0pt,minimum size=5mm},
+  line width=.5pt]
+  \node[labelvertex] (a) at (0,2.05) {$a$};
+  \node[labelvertex] (b) at (0,0) {$b$};
+  \node[labelvertex] (c) at (4,2.05) {$c$};
+  \node[labelvertex] (d) at (4,0) {$d$};
+  \node[port] (w) at (2,2.05) {$w$};
+  \node[port] (t) at (2,0) {$t$};
+  \node[port] (y) at (1.1,1.49) {$y$};
+  \node[port] (z) at (1.1,.56) {$z$};
+  \draw (a)--(b) (c)--(d) (a)--(w)--(c) (b)--(t)--(d)
+        (a)--(y)--(d) (b)--(z)--(c);
+  \begin{scope}[xshift=6cm]
+  \node[port] (W) at (0,2.05) {$w$};
+  \node[port] (T) at (2,2.05) {$t$};
+  \node[port] (Y) at (4,2.05) {$y$};
+  \node[port] (Z) at (4,0) {$z$};
+  \node[labelvertex] (h) at (0,.85) {$h$};
+  \node[labelvertex] (x) at (2,.85) {$x$};
+  \node[labelvertex] (v) at (4,.85) {$v$};
+  \draw (W)--(h)--(x)--(T) (x)--(v)--(Y) (v)--(Z);
+  \draw[dashed] (h)--(-.8,.85);
+  \end{scope}
+\end{tikzpicture}
+\caption{The piece $J$. Identify equal square ports in the two drawings.
+The dashed segment denotes the exit at $h$. The crossing on the left
+is not a vertex.}\label{fig:piece}
+\end{figure}
+
+If all eleven vertices are unobserved, seed $h,d$. This observes the
+external neighbor and $h,w,x,d,c,y,t$. Now $w,t,x$ force $a,b,v$,
+respectively, and $c$ forces $z$. If only $h$ is observed in $J$, its
+external neighbor must be observed. The other ten vertices form a
+whole residual component, with the blue edge $wx$ replacing $h$.
+Seeding $v,a$ observes $v,x,y,z,a,b,w$. Then $w,x,y$ force $c,t,d$,
+respectively. The cost is exactly the allowed two seeds in this case.
+
+\begin{lemma}\label{lem:exit}
+Suppose a residual component $D$ of order $s$ contains the five-vertex
+set above or an entirely unobserved copy of $J$. If
+Proposition~\ref{prop:relative} holds for smaller components, it holds
+for $D$.
+\end{lemma}
+\begin{proof}
+Write $T$ for the piece, of size $6q-1$ with $q=1$ or $2$.
+Use the $q$ seeds just specified and take closure. Let $Z$ be the
+vertices gained in $D\setminus T$, put $z_0=|Z|$, and let $c_0$ count
+the components remaining in $D$. The far endpoint of the exit lies in
+$Z$. Every other observation in $Z$ can be traced back to this endpoint
+along edges of the old $H$, since there was no seed outside $T$ and
+only one exit. Thus $H[Z]$ is connected.
+
+For $u\in Z$ count its old incidences into $Z\cup T$. Each blue edge
+at $u$ has an observed far endpoint after closure and represents an
+already observed neighbor in $G$. Black edges count precisely the
+other observed neighbors. The count is therefore one or three.
+If $b_0$ vertices have count one, then
+\[
+           3z_0-2b_0=2|E(H[Z])|+1\ge 2z_0-1 .
+\]
+Each remaining component has an old edge to $Z$ by connectedness of
+$D$ and the unique exit from $T$. This edge must be black, with its
+endpoint in $Z$ of count one. Both remaining neighbors of that endpoint
+are now joined by a blue edge, so it accounts for at most one component.
+Consequently $c_0\le b_0$ and $z_0\ge2c_0-1$. Applying induction to the
+remaining components gives a total cost of at most
+\[
+          q+\frac{s-(6q-1)-z_0+2c_0}{6}\le\frac{s+2}{6}.
+\]
+This includes $c_0=0$.
+\end{proof}
+
+\section{Gaining six vertices}\label{sec:gain}
+
+Fix an initial residual component $D$. During a succession of steps
+we keep all its remaining vertices together, even when they split into
+several components. A remaining vertex is \emph{touched} if it has an
+observed neighbor, or equivalently an incident blue edge. If $O$ is
+nonempty, every residual component contains a touched vertex. Otherwise
+that component would have no edge to the rest of $G$.
+
+Assume for now that $O\ne\varnothing$ and no fort in the region satisfies
+Lemma~\ref{lem:finish}. We describe a proposed seed. As before, $k$ is
+the gain after closure. Write $L$ for the number of newly observed
+vertices that are boundary vertices after closure.
+
+\subsection{Choosing the seed}
+
+\paragraph{Case A. Some vertex is untouched.}
+A path from a touched vertex to an untouched one in the same component
+has a black edge $xv$ with $x$ touched and $v$ untouched. Seed $v$,
+whose other neighbors we call $y,z$. Let $h$ be an observed neighbor of
+$x$ and $w$ the other unobserved neighbor of $h$. There are two cases.
+\begin{enumerate}
+\item The third neighbor $t$ of $x$ is unobserved. Then $x$ forces $t$
+and $h$ forces $w$.
+\item The third neighbor $h'$ of $x$ is observed. Let $t$ be the other
+unobserved neighbor of $h'$. Now $h,h'$ force $w,t$.
+\end{enumerate}
+The vertices $v,x,y,z,w,t$ are distinct. Neither target reached through
+an observed neighbor can be $v$, since $v$ was untouched. A target equal
+to $y$ or $z$ would give a triangle or quadrangle through $xv$, and
+$w=t$ would give one through $xh$. Thus $k\ge6$. Both $v$ and $x$
+become interior, so $L\le k-2$. If $k=6$ and $L=4$, the new boundary
+vertices are precisely $w,t,y,z$.
+
+\paragraph{Case B. Every vertex is touched.}
+Black degrees are at most two. If a vertex has two black neighbors,
+seed it. Each of those neighbors now sees both the seed and an old
+observed neighbor, so all three vertices become interior after closure.
+If every black degree is at most one, seed any vertex. Observation
+travels along blue edges and across the sole black edge of any observed
+vertex that has one. Its whole residual component becomes interior.
+
+In either case the gained set contains at least three interior vertices.
+It is closed under old blue edges, so it contains all three residual
+neighbors of each such vertex. In particular $k\ge4$. If $k=4$, the
+three interior vertices must each be adjacent in $H$ to all the others
+in the gained set. This saturates the fourth vertex too, giving a whole
+$K_4$ component. Its vertices form a fort with $d=0$, since each outside
+neighbor is an old boundary vertex joining two of them. This contradicts
+our assumption. Hence $k\ge6$ by parity, and $L\le k-3$.
+
+\subsection{Changing a seed that would isolate a fort}\label{sec:repair}
+
+Suppose the proposed seed gains exactly six vertices and leaves all
+four labels of a fort unobserved with all its ports observed. Previously
+$d\ge4$, and each newly observed port must be a boundary vertex. Thus the old value
+of $d$ and the new boundary count $L$ are both four. We are in Case~A, and
+the four new ports are $w,t,y,z$. Their labels are disjoint from the
+six gained vertices. The pairs for $y,z$ share no label, since they
+already share the neighbor $v$. We have $m=1$ or $2$, since $m=0,d=4$
+was excluded. Neither $h$ nor $h'$ when present is an old port of this
+fort, as their unobserved neighbors lie outside the labels.
+
+We now return to the state before the proposed seed. We will gain all
+ten vertices consisting of the labels, the four new ports and $x,v$,
+except in a case already covered by Section~\ref{sec:pieces}.
+
+\paragraph{One direct edge.}
+Name it $ab$ and arrange $y=ad,z=bc$. Of the three remaining pairs
+$ac,bd,cd$, one has an old observed port and two correspond to $w,t$.
+The simultaneous swaps $a\leftrightarrow b$, $c\leftrightarrow d$,
+together with interchanging $y,z$, give the following three possibilities.
+\[
+                (w,t)=(ac,bd),\quad(ac,cd),\quad(cd,ac).
+\]
+Seed $a$ in place of $v$. This observes $b,y$ and the port for $ac$.
+When $w=ac$, the vertex $h$ forces $x$, and $w$ forces $c$. The old
+port for $cd$ or $bd$ then gives $d$. When $w=cd$, the old port for
+$bd$ gives $d$. Since $d$ sees both that port and $y$, it forces $w$.
+Then $h$ forces $x$ and $w$ forces $c$.
+
+All labels are now observed. If $t=cd$, use $d$ to force $t$ and then
+$c$ to force $z$. If $t=bd$, use $c$ to force $z$ and then $b$ to
+force $t$. If $t=ac$, it was observed initially by the seed and $c$
+can force $z$. Finally $y$ forces $v$.
+
+\paragraph{Two direct edges.}
+Name them $ab,cd$. The disjoint pairs for $y,z$ form another perfect
+matching, so we can use the notation of Figure~\ref{fig:piece}.
+In Case~A(2) seed $a$. It observes $b,w,y$, after which $h$ gives $x$,
+$h'$ gives $t$, and $w,t$ give $c,d$. Now $c$ gives $z$ and $y$ gives
+$v$. In both successful replacements the four labels become interior,
+so $k\ge10$ and $L\le k-2$.
+
+In Case~A(1) these adjacencies give exactly $J$ with attachment $h$.
+The ten vertices other than $h$ are still unobserved, so all ten were
+unobserved at the start of the run on $D$. If $h$ was then unobserved,
+the entire copy was in $D$. If $h$ was observed, $D$ was the ten-vertex
+component of Section~\ref{sec:pieces}. Checking these two configurations
+at the start therefore excludes the exception throughout the run.
+
+\section{Accounting for the remaining forts}\label{sec:account}
+
+\begin{proof}[Proof of Proposition~\ref{prop:relative}]
+We use strong induction on the order $s$ of the component $D$. If a
+fort has $d=0$ at the outset, then $D$ consists of its four labels and
+one seed suffices. This covers every component of order four, as in
+Case~B. If $d=1$ for some fort or $D$ contains a wholly unobserved $J$,
+apply Lemma~\ref{lem:exit}. If only $h$ is observed in a copy of $J$
+whose other vertices lie in $D$, use the two seeds for the ten-vertex
+component. These reductions end the induction step whenever they apply.
+
+Otherwise we start a run on $D$, treating all its remaining vertices
+together. For each four-vertex fort whose labels are still unobserved
+in this region assign weight
+\[
+                            a(F)=\max\{0,2-d\}.
+\]
+Let $A$ be the maximum sum of weights over families of such forts
+whose \emph{closed neighborhoods in $G$} are pairwise disjoint.
+Allow the empty family. Set
+\[
+                              W=2\lfloor A/2\rfloor .
+\]
+Initially $W=0$ since no fort has $d\le1$, and at the end $W=0$ again.
+With primes denoting values after a step, we will choose one seed at a
+time so that
+\begin{equation}\label{eq:step}
+                           W'-W\le k-6
+\end{equation}
+apart from a possible deficit of two at the opening step.
+
+\paragraph{Completing a fort.}
+Whenever Lemma~\ref{lem:finish} applies, choose any such fort $F_*$
+with parameters $d_*,X_*$ and use the seed from the lemma.
+Every vertex of $X_*$ is now interior, so none can be a label or a
+port of a surviving fort. In particular $X_*$ is disjoint from every
+neighborhood in a family attaining $A'$.
+
+Each member of this family was already a fort with unobserved labels
+before the step. Its increase in weight is at most the number of its
+newly observed ports. The neighborhoods are disjoint, so these increases
+total at most $k-(4+d_*)$, the gain outside $X_*$. Before the step we
+could have taken the same family together with $F_*$. Thus
+\[
+      A'-A\le k-4-d_*-\max\{0,2-d_*\}\le k-6 .
+\]
+Since $k-6$ is even, rounding both sides of $A'\le A+(k-6)$ down to
+even integers gives~\eqref{eq:step}. In particular a step gaining only
+four vertices decreases $W$ by at least two.
+
+\paragraph{An ordinary step.}
+If the lemma does not apply and $O\ne\varnothing$, use the seed of
+Section~\ref{sec:gain}, with the replacement of
+Section~\ref{sec:repair} when required. Before this step all eligible
+forts have $d\ge4$, so $A=0$. Every fort of weight two afterwards
+requires at least four newly observed boundary vertices as ports.
+A fort of weight one requires at least three. Counting these vertices
+in a maximizing family yields $A'\le L/2$.
+
+For $k\ge10$ this gives $W'\le(k-2)/2\le k-6$. For $k=8$ we obtain
+$A'\le3$, hence $W'\le2$. When $k=6$, at most four new boundary vertices
+are available. Two disjoint neighborhoods of weight one would require
+six, and Section~\ref{sec:repair} excludes a fort of weight two.
+Consequently $W'=0$. This proves~\eqref{eq:step} in every case.
+
+\paragraph{Opening the run.}
+If $O=\varnothing$ and the fort lemma does not apply, choose any seed.
+Its neighbors are pairwise nonadjacent, and each has two further
+neighbors. Thus $k=4$ and $L=3$. As in the ordinary step, $A'\le L/2$,
+so $W'=0$. This is the only step at which we need to add two to the
+right side of~\eqref{eq:step}.
+
+Every step gains vertices. For $q$ steps their gains sum to $s$.
+Telescoping~\eqref{eq:step} with the one possible deficit gives
+$0\le s-6q+2$, as claimed.
+\end{proof}
+
+\paragraph{Construction and running time.}
+For the upper bound in Theorem~\ref{thm:main}, start with $O=\varnothing$.
+Maintain a stack of components, adding the remaining components only
+after a single-exit reduction. Within a run use the whole remaining
+region, without restarting the count when it splits. The maxima $A,W$
+are never needed to choose a seed. For a fort move we can try each
+vertex in $X\setminus O$ and test closure. For an ordinary step we
+first simulate the proposed seed. If it gains six vertices, scan for
+a surviving fort with all ports observed. When one exists, trying its
+four labels finds a replacement gaining at least ten.
+
+In a cubic graph the ball of radius two has at most ten vertices.
+Every four-vertex fort can be listed by fixing one label and testing
+triples in its ball. Each copy of $J$ can then be found by testing the
+orders of four ports and inspecting their third neighbors. This gives
+$O(n)$ candidates in all, which can be listed once, since their
+adjacencies in $G$ are fixed. Even repeated full scans for forces take
+only $O(n^2)$ time per closure. Each step requires a bounded number of
+closures and at most linear scans of the candidates and edges, using
+membership arrays. There are $O(n)$ steps including the reductions,
+giving an $O(n^3)$ implementation.
+
+\section{Equality}\label{sec:sharp}
+
+We first check the girth of $J$. In the part on the labels and ports
+of this particular piece every triangle of $K_4$ expands to length
+at least five and every quadrangle to length at least six. Each path
+between distinct ports through the tree on $h,x,v$ has length at least
+three except for $yvz$. No two ports are adjacent in $J$, and $y,z$
+have disjoint label pairs, so a return path between them avoiding $v$
+has length at least three. Thus $J$ has girth at least five.
+
+Give the whole exterior of a copy of $J$, together with $h$, to the
+observed set for free. Even then one seed in the copy cannot finish
+it. Table~\ref{tab:one} gives the observed vertices other than $h$ in
+the copy after closure. For the lower bound it suffices to check that
+each row, together with $h$ and the exterior, contains the closed
+neighborhood of the seed and is closed under forcing. For example,
+seeding $a$ gives $a,b,w,y$. Then $w$ forces $c$ and $h$ forces $x$.
+Each of $b,c,x,y$ has two unobserved neighbors, and the other observed
+vertices are interior.
+
+\begin{table}[ht]
+\centering
+\caption{One seed in $J$ when $h$ and the exterior are observed.
+The entries omit $h$.}\label{tab:one}
+\begin{tabular}{@{}cl@{\qquad\qquad}cl@{}}
+\toprule
+Seed & Observed vertices & Seed & Observed vertices\\
+\midrule
+$h$ & $w,x$         & $b$ & $a,b,t,z$\\
+$w$ & $a,c,w,x$     & $d$ & $c,d,t,y$\\
+$x$ & $t,v,w,x$     & $t$ & $b,d,t,v,w,x$\\
+$a$ & $a,b,c,w,x,y$ & $v$ & $t,v,w,x,y,z$\\
+$c$ & $a,c,d,w,x,z$ & $y$ & $a,d,v,y$\\
+    &               & $z$ & $b,c,v,z$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For each $\ell\ge2$ take a tree with $\ell$ leaves and all other
+vertices of degree three. Such trees are obtained from a single edge
+by repeatedly adding two children to a leaf. The degree sum gives
+$\ell-2$ nonleaves. Replace each leaf by a fresh copy of $J$, attaching
+its former edge at $h$. For $\ell=2$ this joins the two copies directly
+at their attachment vertices. All joining edges are bridges, so the
+resulting graph $G_\ell$ is connected, cubic and of girth at least five.
+Its order is
+\[
+                      11\ell+(\ell-2)=12\ell-2 .
+\]
+Seeds outside a copy can dominate only $h$ within it. By the table and
+monotonicity each copy requires at least two seeds. The upper bound
+therefore gives
+\[
+            2\ell\le\gp(G_\ell)\le\frac{|V(G_\ell)|+2}{6}=2\ell .
+\]
+This proves Theorem~\ref{thm:main}. The ratios tend to $1/6$, and every
+one of these examples requires the numerator correction of two at that
+coefficient. The upper bound applies in particular to planar and to
+bridgeless graphs in the stated class. The construction makes no
+sharpness claim for either subclass.
+
+\paragraph{Finite checks.}
+The accompanying Python program implements the construction and checks
+the resulting seeds by starting them simultaneously in the original
+graph. It also tests the local choices in Lemma~\ref{lem:finish} and
+Section~\ref{sec:repair} on labeled configurations with prescribed
+exterior neighbors, verifies Table~\ref{tab:one}, and compares the
+construction with exact seed enumeration on connected cubic graphs of
+girth at least five through order 16. These checks are supplementary.
+The proof of Theorem~\ref{thm:main} is independent of the program.
+
+\section*{Author contributions and use of AI}
+Peiwei Wu and Qian Peng conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{9}
+
+\bibitem{anderson}
+S.~E. Anderson and K.~Kuenzel,
+\doi{10.1016/j.disc.2022.113113}{Power domination in cubic graphs and Cartesian products},
+\emph{Discrete Math.} \textbf{345} (2022), no.~11, 113113.
+
+\bibitem{dorbec}
+P.~Dorbec, M.~A. Henning, C.~L\"owenstein, M.~Montassier and A.~Raspaud,
+\doi{10.1137/120891356}{Generalized power domination in regular graphs},
+\emph{SIAM J. Discrete Math.} \textbf{27} (2013), no.~3, 1559--1574.
+
+\bibitem{haynes}
+T.~W. Haynes, S.~M. Hedetniemi, S.~T. Hedetniemi and M.~A. Henning,
+\doi{10.1137/S0895480100375831}{Domination in graphs applied to electric power networks},
+\emph{SIAM J. Discrete Math.} \textbf{15} (2002), no.~4, 519--529.
+
+\bibitem{smith}
+L.~A. Smith and I.~V. Hicks,
+\doi{10.1002/net.22056}{New computational approaches for the power
+dominating set problem: Set covering and the neighborhoods of zero
+forcing forts}, \emph{Networks} \textbf{79} (2022), no.~2, 202--219.
+
+\bibitem{zhao}
+M.~Zhao, L.~Kang and G.~J. Chang,
+\doi{10.1016/j.disc.2006.03.037}{Power domination in graphs},
+\emph{Discrete Math.} \textbf{306} (2006), no.~15, 1812--1816.
+
+\end{thebibliography}
+\end{document}

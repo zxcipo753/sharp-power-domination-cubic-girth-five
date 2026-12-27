@@ -1,0 +1,22 @@
+{
+  "title": "A sharp bound for power domination in cubic graphs of girth at least five",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.0",
+  "publication_date": "2026-12-28",
+  "creators": [
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669",
+      "affiliations": []
+    },
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485",
+      "affiliations": []
+    }
+  ],
+  "description": "Every connected cubic graph of girth at least five and order n has a power dominating set of size at most floor((n + 2)/6). A polynomial-time construction works component by component in a cubic graph on the unobserved vertices. A weighted packing of disjoint fort neighborhoods accounts for steps that gain only four vertices. For every integer l at least two, replacing the leaves of a tree by copies of an eleven-vertex graph gives a connected cubic graph of order 12l - 2 and power domination number 2l. These examples attain the leading coefficient and the additive correction simultaneously.",
+  "keywords": ["power domination", "cubic graphs", "girth", "zero forcing", "forts"],
+  "language": "eng"
+}
