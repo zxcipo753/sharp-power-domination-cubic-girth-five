@@ -2,7 +2,7 @@
   "title": "A sharp bound for power domination in cubic graphs of girth at least five",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publication_date": "2026-12-28",
   "creators": [
     {
@@ -16,7 +16,13 @@
       "affiliations": []
     }
   ],
-  "description": "Every connected cubic graph of girth at least five and order n has a power dominating set of size at most floor((n + 2)/6). A polynomial-time construction works component by component in a cubic graph on the unobserved vertices. A weighted packing of disjoint fort neighborhoods accounts for steps that gain only four vertices. For every integer l at least two, replacing the leaves of a tree by copies of an eleven-vertex graph gives a connected cubic graph of order 12l - 2 and power domination number 2l. These examples attain the leading coefficient and the additive correction simultaneously.",
-  "keywords": ["power domination", "cubic graphs", "girth", "zero forcing", "forts"],
+  "description": "Every connected cubic graph of girth at least five and order n has a power dominating set of size at most floor((n + 2)/6). A polynomial-time construction works component by component in a cubic graph on the unobserved vertices. A weighted packing of disjoint fort neighborhoods accounts for steps that gain only four vertices. For every integer l at least two, replacing the leaves of a tree by copies of an eleven-vertex graph gives a connected cubic graph of order 12l - 2 and power domination number 2l. These examples attain the leading coefficient and the additive correction simultaneously. Version 1.0.1 attaches the complete end-to-end Lean 4 verification archive (power-domination-cubic-g5-lean4-v101.tar.gz: 43/43 verified roots, 8,338 kernel-checked declarations, paper_complete: true, covering all four numbered results including the sharp polynomial-time construction and the infinite tight 12l - 2 cubic girth-5 family; exact computational and formalization details documented in SCOPE.md; manuscript and verification script unchanged from v1.0.0).",
+  "keywords": [
+    "power domination",
+    "cubic graphs",
+    "girth",
+    "zero forcing",
+    "forts"
+  ],
   "language": "eng"
 }
