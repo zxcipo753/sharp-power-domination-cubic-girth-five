@@ -2,21 +2,27 @@
   "title": "A sharp bound for power domination in cubic graphs of girth at least five",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.0.1",
+  "access_right": "open",
+  "version": "1.1.0",
   "publication_date": "2026-12-28",
   "creators": [
     {
       "name": "Wu, Peiwei",
-      "orcid": "0009-0008-3096-1669",
-      "affiliations": []
+      "orcid": "0009-0008-3096-1669"
     },
     {
       "name": "Peng, Qian",
-      "orcid": "0009-0009-2486-2485",
-      "affiliations": []
+      "orcid": "0009-0009-2486-2485"
     }
   ],
-  "description": "Every connected cubic graph of girth at least five and order n has a power dominating set of size at most floor((n + 2)/6). A polynomial-time construction works component by component in a cubic graph on the unobserved vertices. A weighted packing of disjoint fort neighborhoods accounts for steps that gain only four vertices. For every integer l at least two, replacing the leaves of a tree by copies of an eleven-vertex graph gives a connected cubic graph of order 12l - 2 and power domination number 2l. These examples attain the leading coefficient and the additive correction simultaneously. Version 1.0.1 attaches the complete end-to-end Lean 4 verification archive (power-domination-cubic-g5-lean4-v101.tar.gz: 43/43 verified roots, 8,338 kernel-checked declarations, paper_complete: true, covering all four numbered results including the sharp polynomial-time construction and the infinite tight 12l - 2 cubic girth-5 family; exact computational and formalization details documented in SCOPE.md; manuscript and verification script unchanged from v1.0.0).",
+  "description": "Every connected simple cubic graph of order n and girth at least five has a power dominating set of size at most floor((n + 2)/6). The construction takes linear time on indexed adjacency lists. For every integer l at least two, a tree of eleven-vertex pieces gives order 12l - 2 and power domination number 2l. The maximum attains the integer bound at every even order from 42 onward and is six at order 40. In this class, for n at least 12, the upper bound improves to floor(n/6) if the graph is bridgeless or has girth at least six. Bridgeless examples have power domination number floor(n/7) at every even order from 36 onward. An archived Lean 4 development covers the four numbered results, including a separate polynomial-time construction in a finite-table model. The structural and fixed-order corollaries, bridgeless construction, simplified tick estimate and adjacency-list time bounds are proved separately in the manuscript.",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/sharp-power-domination-cubic-girth-five",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
   "keywords": [
     "power domination",
     "cubic graphs",
@@ -24,5 +30,6 @@
     "zero forcing",
     "forts"
   ],
-  "language": "eng"
+  "language": "eng",
+  "license": "cc-by-4.0"
 }

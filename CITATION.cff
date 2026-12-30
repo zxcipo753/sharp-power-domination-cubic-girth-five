@@ -2,7 +2,7 @@ cff-version: 1.2.0
 type: software
 message: "Please cite the accompanying preprint when using this construction or its verification program."
 title: "A sharp bound for power domination in cubic graphs of girth at least five"
-version: "1.0.1"
+version: "1.1.0"
 date-released: "2026-12-28"
 repository-code: "https://github.com/zxcipo753/sharp-power-domination-cubic-girth-five"
 authors:
@@ -33,5 +33,5 @@ preferred-citation:
   year: 2026
   month: 12
   date-released: "2026-12-28"
-  version: "1.0.1"
+  version: "1.1.0"
   url: "https://github.com/zxcipo753/sharp-power-domination-cubic-girth-five"

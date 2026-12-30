@@ -8,6 +8,7 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
+\newtheorem*{corollary}{Corollary}
 \newcommand{\gp}{\gamma_P}
 \newcommand{\cl}{\operatorname{cl}}
 \newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
@@ -18,20 +19,28 @@
 
 \title{A sharp bound for power domination in\\ cubic graphs of girth at least five}
 \author{Peiwei Wu \and Qian Peng\thanks{Corresponding author: \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}}
-\date{December 28, 2026}
+\date{December 28, 2026; expanded December 30, 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We prove that every connected cubic graph $G$ of girth at least five
-satisfies $6\gp(G)\le |V(G)|+2$. For every integer $\ell\ge2$ we construct
-a graph of order $12\ell-2$ with power domination number $2\ell$.
-The proof gives a polynomial-time algorithm. Its main difficulty is that
-a step observing six vertices can leave four vertices requiring a seed
-of their own. We account for these sets by packing disjoint fort
-neighborhoods. The one local configuration that resists a change of seed
-also supplies the building block for equality.
+Every connected simple cubic graph $G$ of order $n$ and girth at least
+five satisfies $6\gamma_P(G)\le n+2$. The general bound for connected
+cubic graphs other than $K_{3,3}$ is $n/4$. From indexed adjacency
+lists we find a power dominating set of size at most
+$\lfloor(n+2)/6\rfloor$ in linear time.
+For every integer $\ell\ge2$ we attain equality at order $12\ell-2$
+with $2\ell$ seeds. More generally, for every even $n\ge42$ the maximum
+power domination number in the class is $\lfloor(n+2)/6\rfloor$,
+whereas at order $40$ it is six. Within this class, $6\gamma_P(G)\le n$
+for $n\ge12$ if $G$ is bridgeless or has girth at least six.
+At every even order $n\ge36$ we construct a bridgeless example
+with $\gamma_P(G)=\lfloor n/7\rfloor$.
+The obstacle to gaining six vertices per seed is that a step can leave
+four vertices requiring a seed of their own. We account for these sets
+by packing disjoint fort neighborhoods. The local obstruction to changing
+the seed supplies the building block for equality.
 \end{abstract}
 
 \section{Introduction}
@@ -46,14 +55,13 @@ networks~\cite{haynes}. All graphs in this paper are finite, simple and
 undirected.
 
 For connected cubic graphs of order $n$, Zhao, Kang and
-Chang~\cite{zhao} proved the bound $n/4$ under the claw-free hypothesis.
+Chang~\cite[Theorem~5]{zhao} proved the bound $n/4$ under the claw-free hypothesis.
 Dorbec, Henning, L\"owenstein, Montassier and Raspaud~\cite[Theorem~2.1]{dorbec}
 proved the same bound for all connected cubic graphs other than $K_{3,3}$.
-Anderson and Kuenzel~\cite{anderson} obtained the sharp bound $n/6$ for
-claw-free, diamond-free cubic graphs. Their setting and ours are disjoint.
-In a cubic graph of girth at least five, every vertex is the center of
-an induced claw. We show that the same leading coefficient holds here,
-with a necessary additive correction.
+Excluding triangles and quadrangles rules out $K_{3,3}$ and makes the
+three neighbors of \emph{every} vertex independent. We show that in
+this setting the coefficient $1/4$ drops to $1/6$, with a necessary
+additive correction.
 
 \begin{theorem}\label{thm:main}
 Let $G$ be a connected cubic graph of order $n$ and girth at least five.
@@ -64,6 +72,30 @@ A power dominating set of size at most
 can be found in polynomial time. For each integer $\ell\ge2$ there is
 such a graph with $n=12\ell-2$ and $\gp(G)=2\ell$.
 \end{theorem}
+
+The coefficient $1/6$ also occurs in a disjoint class. Anderson and
+Kuenzel~\cite[Theorem~2]{anderson} obtained the sharp bound $n/6$ for
+connected claw-free, diamond-free cubic graphs other than $K_4$.
+Zhang and Niu~\cite[Theorem~1.1]{zhang} characterize equality there
+in terms of a $6$-cycle factor and one exceptional graph. The triangle
+structure used in that setting is absent here. Our equality examples
+for Theorem~\ref{thm:main} have bridges. The correction changes the
+integer bound precisely when
+$n\equiv4\pmod6$. For $n\ge12$, equality in $6\gp(G)\le n+2$
+requires four vertex-disjoint copies of a particular eleven-vertex
+piece, except for two graphs of orders $22$ and $34$. Consequently,
+forbidding bridges or excluding $5$-cycles removes the correction
+(Section~\ref{sec:six}). For cubic graphs of sufficiently large
+girth, Hoppen and Wormald~\cite[Theorem~4.4]{hoppen} give the stronger
+bound $0.067801n$. Their result requires a girth threshold that is
+left unspecified.
+
+We give a linear-time implementation in Section~\ref{sec:algorithm}.
+Section~\ref{sec:fixed} gives the least even threshold, $42$, from
+which the integer bound is attained at every even order. For
+bridgeless graphs, Section~\ref{sec:ring} gives examples with power
+domination number $n/7$ at every order $14t$ with $t\ge2$, and
+$\lfloor n/7\rfloor$ at every even order from $36$ on.
 
 The first seed observes exactly four vertices. We would like each later
 seed to gain at least six. A seed at distance two from the observed set
@@ -76,6 +108,7 @@ to a \emph{fort} with all its outside neighbors already observed.
 We count these forts, and those still missing one outside neighbor,
 by a weighted packing. Rounding the packing weight down to an even
 integer allows one nearly completed fort to appear at no cost.
+Only the proof uses this packing. The algorithm makes local choices.
 The critical case is a step that creates a whole four-vertex component
 at once. We either change the seed or identify a piece attached by a
 single edge. We show why such a piece can be handled before the packing
@@ -118,8 +151,9 @@ vertex has an observed neighbor after the step, by the seed rule or by
 the force that reached it. Hence the assumptions on $O$ persist.
 
 \begin{proposition}\label{prop:relative}
-For any such $O$, a component $D$ of $H(O)$ of order $s$ can be
-observed in full using at most $(s+2)/6$ additional seeds in $D$.
+For every such $O$ and every component $D$ of $H(O)$ of order $s$,
+there is a set $S\subseteq D$ with $6|S|\le s+2$ and
+$D\subseteq\cl(O\cup N[S])$.
 \end{proposition}
 
 We identify a component with its vertex set. By the degree sum formula
@@ -128,7 +162,6 @@ newly observed vertices after adding seeds and taking closure, is even.
 We will prove Proposition~\ref{prop:relative} by induction on $s$.
 Taking $O=\varnothing$ gives the desired upper bound.
 
-\clearpage
 \section{Four-vertex forts}\label{sec:forts}
 
 A \emph{fort} is a nonempty set $F$ such that every vertex outside $F$
@@ -138,7 +171,8 @@ Fort neighborhoods also underlie the covering formulation of Smith and
 Hicks~\cite{smith}. We pack disjoint neighborhoods to count the cost of
 completing small residual components.
 
-Suppose $|F|=4$. Call its vertices \emph{labels}. Write $m=|E(G[F])|$
+In the upper-bound proof we consider four-vertex forts. Call the vertices of $F$
+\emph{labels}. Write $m=|E(G[F])|$
 and let $j_i$ be the numbers of neighbors in $F$ of its distinct outside
 neighbors. Counting incidences and then unordered pairs of labels gives
 \[
@@ -151,7 +185,9 @@ or through a unique outside vertex, called its \emph{port}. Two direct
 edges cannot meet, since the ends of the resulting path of length two
 could have neither representation.
 
-The edges incident to the four labels form a subdivision of $K_4$ in which the unsubdivided edges form a matching; additional port-to-port edges may occur.
+The edges incident to the four labels form a subdivision of $K_4$ in
+which the unsubdivided edges form a matching. Additional edges between
+ports may occur.
 In fact, starting with all six edges subdivided once and joining the
 ports of each pair of opposite edges gives the Petersen graph.
 Write $P$ for the ports and $X=N[F]=F\cup P$. Thus $|P|=6-m$ with
@@ -260,9 +296,13 @@ The dashed segment denotes the exit at $h$. The crossing on the left
 is not a vertex.}\label{fig:piece}
 \end{figure}
 
-If all eleven vertices are unobserved, seed $h,d$. This observes the
-external neighbor and $h,w,x,d,c,y,t$. Now $w,t,x$ force $a,b,v$,
-respectively, and $c$ forces $z$. If only $h$ is observed in $J$, its
+If all eleven vertices are unobserved, seed $h,d$. This observes
+$h,w,x,d,c,y,t$ and the external neighbor of $h$. If that neighbor
+was already observed, it forces its other previously unobserved
+neighbor, across the blue exit in $H$. This endpoint lies outside $J$
+since the other ten vertices have all their neighbors in $J$.
+Now $w,t,x$ force $a,b,v$, respectively, and $c$ forces $z$.
+If only $h$ is observed in $J$, its
 external neighbor must be observed. The other ten vertices form a
 whole residual component, with the blue edge $wx$ replacing $h$.
 Seeding $v,a$ observes $v,x,y,z,a,b,w$. Then $w,x,y$ force $c,t,d$,
@@ -271,8 +311,8 @@ respectively. The cost is exactly the allowed two seeds in this case.
 \begin{lemma}\label{lem:exit}
 Suppose a residual component $D$ of order $s$ contains the five-vertex
 set above or an entirely unobserved copy of $J$. If
-Proposition~\ref{prop:relative} holds for smaller components, it holds
-for $D$.
+Proposition~\ref{prop:relative} holds for every component of order
+less than $s$ for every admissible observed set in $G$, it holds for $D$.
 \end{lemma}
 \begin{proof}
 Write $T$ for the piece, of size $6q-1$ with $q=1$ or $2$.
@@ -281,7 +321,9 @@ vertices gained in $D\setminus T$, put $z_0=|Z|$, and let $c_0$ count
 the components remaining in $D$. The far endpoint of the exit lies in
 $Z$. Every other observation in $Z$ can be traced back to this endpoint
 along edges of the old $H$, since there was no seed outside $T$ and
-only one exit. Thus $H[Z]$ is connected.
+only one exit. In this tracing a force from a vertex of the old $O$
+uses the blue edge from its other previously unobserved neighbor.
+Thus $H[Z]$ is connected.
 
 For $u\in Z$ count its old incidences into $Z\cup T$. Each blue edge
 at $u$ has an observed far endpoint after closure and represents an
@@ -309,8 +351,8 @@ Fix an initial residual component $D$. During a succession of steps
 we keep all its remaining vertices together, even when they split into
 several components. A remaining vertex is \emph{touched} if it has an
 observed neighbor, or equivalently an incident blue edge. If $O$ is
-nonempty, every residual component contains a touched vertex. Otherwise
-that component would have no edge to the rest of $G$.
+nonempty, every residual component contains a touched vertex, since a
+component with none would have no edge to the rest of $G$.
 
 Assume for now that $O\ne\varnothing$ and no fort in the region satisfies
 Lemma~\ref{lem:finish}. We describe a proposed seed. As before, $k$ is
@@ -371,23 +413,14 @@ ten vertices consisting of the labels, the four new ports and $x,v$,
 except in a case already covered by Section~\ref{sec:pieces}.
 
 \paragraph{One direct edge.}
-Name it $ab$ and arrange $y=ad,z=bc$. Of the three remaining pairs
-$ac,bd,cd$, one has an old observed port and two correspond to $w,t$.
-The simultaneous swaps $a\leftrightarrow b$, $c\leftrightarrow d$,
-together with interchanging $y,z$, give the following three possibilities.
-\[
-                (w,t)=(ac,bd),\quad(ac,cd),\quad(cd,ac).
-\]
-Seed $a$ in place of $v$. This observes $b,y$ and the port for $ac$.
-When $w=ac$, the vertex $h$ forces $x$, and $w$ forces $c$. The old
-port for $cd$ or $bd$ then gives $d$. When $w=cd$, the old port for
-$bd$ gives $d$. Since $d$ sees both that port and $y$, it forces $w$.
-Then $h$ forces $x$ and $w$ forces $c$.
-
-All labels are now observed. If $t=cd$, use $d$ to force $t$ and then
-$c$ to force $z$. If $t=bd$, use $c$ to force $z$ and then $b$ to
-force $t$. If $t=ac$, it was observed initially by the seed and $c$
-can force $z$. Finally $y$ forces $v$.
+Seed the port $t$. Its two labels are observed, and so is $x$, either
+directly or by a force from $h'$. Then $h$ forces $w$. All ports other
+than $y,z$ are now observed with their third neighbors observed, so
+observation passes between the labels of each of their pairs.
+These pairs form a spanning path on the labels. Indeed, deleting the
+matching for $y,z$ from $K_4$ leaves a $4$-cycle, and deleting the
+direct edge leaves a path. Thus all labels are observed. Each is
+missing at most one port, so we obtain $y,z$ and then $v$.
 
 \paragraph{Two direct edges.}
 Name them $ab,cd$. The disjoint pairs for $y,z$ form another perfect
@@ -395,7 +428,7 @@ matching, so we can use the notation of Figure~\ref{fig:piece}.
 In Case~A(2) seed $a$. It observes $b,w,y$, after which $h$ gives $x$,
 $h'$ gives $t$, and $w,t$ give $c,d$. Now $c$ gives $z$ and $y$ gives
 $v$. In both successful replacements the four labels become interior,
-so $k\ge10$ and $L\le k-2$.
+so $k\ge10$ and $L\le k-4$.
 
 In Case~A(1) these adjacencies give exactly $J$ with attachment $h$.
 The ten vertices other than $h$ are still unobserved, so all ten were
@@ -407,8 +440,9 @@ at the start therefore excludes the exception throughout the run.
 \section{Accounting for the remaining forts}\label{sec:account}
 
 \begin{proof}[Proof of Proposition~\ref{prop:relative}]
-We use strong induction on the order $s$ of the component $D$. If a
-fort has $d=0$ at the outset, then $D$ consists of its four labels and
+We use strong induction on the order $s$ of the component $D$, allowing
+all admissible observed sets at each order. Consider only forts whose
+labels lie in $D$. If one has $d=0$ at the outset, then $D$ consists of its four labels and
 one seed suffices. This covers every component of order four, as in
 Case~B. If $d=1$ for some fort or $D$ contains a wholly unobserved $J$,
 apply Lemma~\ref{lem:exit}. If only $h$ is observed in a copy of $J$
@@ -481,27 +515,259 @@ Telescoping~\eqref{eq:step} with the one possible deficit gives
 $0\le s-6q+2$, as claimed.
 \end{proof}
 
-\paragraph{Construction and running time.}
-For the upper bound in Theorem~\ref{thm:main}, start with $O=\varnothing$.
-Maintain a stack of components, adding the remaining components only
-after a single-exit reduction. Within a run use the whole remaining
-region, without restarting the count when it splits. The maxima $A,W$
-are never needed to choose a seed. For a fort move we can try each
-vertex in $X\setminus O$ and test closure. For an ordinary step we
-first simulate the proposed seed. If it gains six vertices, scan for
-a surviving fort with all ports observed. When one exists, trying its
-four labels finds a replacement gaining at least ten.
+\subsection{When is the correction needed?}\label{sec:six}
 
-In a cubic graph the ball of radius two has at most ten vertices.
-Every four-vertex fort can be listed by fixing one label and testing
-triples in its ball. Each copy of $J$ can then be found by testing the
-orders of four ports and inspecting their third neighbors. This gives
-$O(n)$ candidates in all, which can be listed once, since their
-adjacencies in $G$ are fixed. Even repeated full scans for forces take
-only $O(n^2)$ time per closure. Each step requires a bounded number of
-closures and at most linear scans of the candidates and edges, using
-membership arrays. There are $O(n)$ steps including the reductions,
-giving an $O(n^3)$ implementation.
+The exception in the replacement argument also restricts equality.
+We first give two ways to join copies of $J$. Join two copies by an
+edge between their attachment vertices, or join three copies by
+linking their attachment vertices to one new vertex.
+
+\begin{corollary}
+Let $G$ satisfy the hypotheses of Theorem~\ref{thm:main}, with $n\ge12$.
+If $G$ contains no four vertex-disjoint copies of $J$, then
+$6\gp(G)\le n$ except for the two graphs just described, of orders
+$22$ and $34$. Both attain $6\gp(G)=n+2$.
+In particular $6\gp(G)\le n$ if $G$ is bridgeless or has girth at
+least six.
+\end{corollary}
+
+\begin{proof}
+The two exceptions attain equality by Section~\ref{sec:sharp}.
+Each copy of $J$ has a bridge at $h$ and contains a $5$-cycle.
+We show how to start the construction in all other cases.
+
+Let $O=\cl(N[S])$ be the result of a nonempty opening set $S$, and
+write $s=|O|$. Suppose that no copy of $J$ still has all its vertices
+other than $h$ unobserved. We may run the steps of
+Section~\ref{sec:account} on all remaining vertices together, with
+no initial reductions. Indeed, the exception in Section~\ref{sec:repair}
+is excluded throughout, and the step inequalities allow any initial
+weight $W$. Telescoping to final weight zero gives
+\[
+                 6\gp(G)\le 6|S|+n-s+W.
+\]
+If $b$ is the number of boundary vertices, then $W\le b/2$.
+A fort of weight two uses at least four of them and a fort of weight
+one uses at least three. We will arrange $W\le s-6|S|$.
+
+\paragraph{One to three disjoint copies.}
+Take a maximal family of vertex-disjoint copies of $J$, of size $p$.
+Suppose $1\le p\le3$. Seed $h,d$ in each. All $11p$ vertices become
+interior. No copy with ten vertices still unobserved could intersect
+these copies, even at its attachment, by interiority. Thus the opening
+condition holds by maximality.
+
+The graph $C$ left by deleting the copies is connected if nonempty,
+since each copy has just one exit. If $C$ is empty we have the first
+exception. Otherwise all $p$ exits lead into $C$. If all of $C$ is
+observed, its order $t$ satisfies
+$3t-p=2|E(C)|\ge2t-2$. Thus $t\ge p-2$, and $t\equiv p\pmod2$.
+Unless $t\ge p$, the only possibility is $p=3,t=1$, the second
+exception. For $t\ge p$ we already have $n\ge12p$.
+
+Otherwise let $Z=O\cap V(C)$ and let $r$ count the components of
+$G[Z]$. Each contains an exit endpoint since observations enter only
+through the exits. Each has an edge to the unobserved part of $C$
+by connectedness. Hence $r\le p$ and $r\le b$. Counting observed
+incidences at $Z$ gives
+\[
+  3|Z|-2b=p+2|E(G[Z])|\ge p+2(|Z|-r),\qquad
+  s-12p=|Z|-p\ge2(b-r).
+\]
+If $b\le3$, evenness gives $W=0$. If $b\ge4$, then
+$W\le b/2\le2(b-3)\le2(b-r)$. This proves the claim for $p>0$.
+
+\paragraph{No copy, but a fort with a direct edge.}
+We now have $p=0$. Suppose first that some four-vertex fort has
+$m\ge1$. No two of its ports are adjacent. Ports sharing a label
+would give a triangle, and between disjoint label pairs there is
+a direct edge, giving a quadrangle. At most two ports have the same
+third neighbor, since their label pairs must be disjoint.
+
+If $m=1$, write $ab$ for the direct edge. Seed $a$ and the port for
+$cd$. All labels are observed, and the missing pairs $bc,bd$ form a
+forest. Thus all nine vertices of $X$ become interior and we observe
+at least three distinct third neighbors outside $X$.
+
+If $m=2$, seed a third neighbor $u$ of a port. The labels are still
+unobserved and at most three ports remain unobserved. Use
+Lemma~\ref{lem:finish} for the second seed. Now $X$ and $u$ give
+nine interior vertices. If the ports have at least three distinct
+third neighbors we have $s\ge11$. If they have only two, each of
+these neighbors sees two ports, so both become interior. The ten
+vertices obtained cannot be the entire graph. Connectedness then
+gives $s\ge11$ here as well.
+
+In both cases $s$ is even, so $s\ge12$. Since $b\le s-9$, we have
+$W\le(s-9)/2\le s-12$ for $s\ge16$. For $s=12,14$ the same conclusion
+follows by rounding down to an even integer.
+
+\paragraph{All four-vertex forts have six ports.}
+We can now use $W\le b/3$ since positive weights require six or
+five boundary vertices. For our next two openings, $G[O]$ is connected
+and contains a cycle. Thus $3s-2b=2|E(G[O])|\ge2s$, so $W\le s/6$.
+For two seeds this suffices at every even $s\ge14$, using evenness
+of $W$ at $14$. At $s=12$, positive $W$ requires $b=6$, with all six
+boundary vertices serving as ports of one fort. In particular $G[O]$
+then has just one cycle.
+
+If there is a $5$-cycle, write its vertices as $v_i$ in cyclic order
+and their distinct outside neighbors as $u_i$, with indices modulo five.
+If two of the $u_i$ are adjacent, seed $v_0,v_2$. This observes the
+cycle and all five $u_i$. The graph on the $u_i$ has maximum degree
+two and cannot contain a cycle, since that would exhaust a connected
+graph on ten vertices. An end of a nontrivial path forces a vertex
+outside these ten. Hence $s\ge12$ by parity. There are already two
+cycles in $G[O]$, so the exceptional boundary case is impossible.
+
+Otherwise seed $u_0,v_2$. Now $v_0$ forces $v_4$, giving the entire
+cycle and all $u_i$. The other two neighbors of $u_0$ bring the count
+to at least twelve. If $s=12$ and $W>0$, these two neighbors and
+$u_1,\ldots,u_4$ are precisely the six ports above. The two at $u_0$
+represent opposite edges of $K_4$, so the remaining four represent
+a spanning $4$-cycle. These twelve vertices and the four labels exhaust
+$G$, since all their degrees are accounted for. Change the seeds to
+$u_1,v_3$. By symmetry we again observe the cycle and all $u_i$.
+The seed $u_1$ observes two labels, and observation spreads along
+the spanning $4$-cycle to all labels. They force the two remaining
+ports, completing the graph with two seeds.
+
+If the girth is six, seed opposite vertices of a $6$-cycle. We observe
+the cycle and its six distinct outside neighbors. At $s=12$ and
+$W>0$ these neighbors would be the six ports of one fort. Successive
+ports cannot share a label, since this would give a $5$-cycle.
+Their label pairs must therefore be opposite edges of $K_4$. The
+first and third pairs would coincide, which is impossible.
+
+\paragraph{Girth at least seven.}
+There are no four-vertex
+forts, since even a fully subdivided triangle has length six. Start
+with one seed. It suffices to obtain a gain of at least eight at
+one later step, since every later step gains at least six. Taking
+the seeds through that step as $S$ then gives $s\ge6|S|$ and $W=0$.
+In Case~A give priority to an untouched vertex with at least two touched
+neighbors. Such a seed gains at least eight. Each of the two
+neighbors supplies two further vertices as in Case~A, and the four
+targets are distinct and outside the initial star. Indeed, the
+nonbacktracking paths of length at most three from the seed have
+distinct endpoints by girth.
+
+Immediately after the first seed, every vertex at distance three
+from it is untouched, and such vertices exist by cubicity and girth.
+Consider the last step of Case~A and suppose
+we have yet to gain eight and this step gains only six. The seed $v$
+has just one touched neighbor $x$, so its other neighbor $y$ in the
+notation of Case~A is untouched. At least one neighbor $u$ of $y$
+other than $v$ was also untouched, by the priority rule at $y$.
+The path $vyu$ ends outside the star of $v$ and at neither of the
+two further gains, which lie on paths of length at most three
+through $x$. Of the six gains only $y$ is adjacent to $u$, since
+another such edge would close a cycle of length at most six.
+Thus $u$ remains unobserved with two black neighbors.
+
+All remaining vertices are now touched. Seed $u$ in Case~B. It and
+its two black neighbors become interior, so we gain their entire
+closed neighborhood in the current $H$. This neighborhood has eight
+vertices. Any coincidence among the five neighbors outside the
+three-vertex path, or an edge between its ends, would give either a
+triangle in $H$ or a quadrangle using both black path edges. A triangle in $H$
+expands to a cycle of length at most six in $G$, as does a quadrangle
+with two black edges. Indeed, different blue edges use different
+boundary vertices. Both cycles are impossible.
+\end{proof}
+
+\section{Finding the seeds}\label{sec:algorithm}
+
+Use adjacency lists with vertices numbered from $1$ to $n$ on a word
+RAM with $\Theta(\log n)$-bit words and constant-time access to a vertex
+record. We first give a direct implementation of
+Theorem~\ref{thm:main}. Start with $O=\varnothing$.
+Keep a stack of components, adding children only after a single-exit
+reduction. Within a run keep the whole remaining region together.
+Neither $A$ nor $W$ is needed to choose a seed.
+
+A ball of radius two contains at most ten vertices. To list all
+four-vertex forts, fix the least label and test triples in its ball.
+For each fort with four ports, try the orders of the ports and inspect
+their third neighbors to list the copies of $J$. These lists take
+$O(n)$ time to build. Full scans for applicable moves and residual
+components take $O(n)$ time per step. Each step needs only a bounded
+number of closures, including any trials to find a fort seed or a
+replacement. Repeated full scans for forces take $O(n^2)$ time per
+closure. Since each step gains vertices, this gives an $O(n^3)$
+implementation.
+
+\subsection{A linear-time implementation}
+
+The key to avoiding repeated component searches is to separate the
+reductions from the runs. First perform any available initial reduction
+from the proof of Proposition~\ref{prop:relative}, anywhere in the
+remaining graph. These are the cases $d=0,1$ and the copies of $J$
+whose ten vertices other than $h$ are unobserved. Test again after
+each closure. Then, when no such reduction is available, start a run
+on each current component and interleave their steps. Never return to
+the reduction phase.
+
+To see why this order works, let $c$ count the current residual
+components. During the first phase a reduction using $q$ seeds decreases
+$|U|+2c$ by at least $6q$. This follows from Lemma~\ref{lem:exit}
+and its count $z_0\ge 2c_0-1$, or directly for a whole component
+of order four or ten. During the second phase, regard the components
+at the transition as fixed regions. Moves in one region leave the others
+unchanged. Indeed, all unobserved vertices of a relevant fort
+neighborhood lie in one region, as do the unobserved neighbors of any
+boundary vertex. Give priority globally to the fort moves, then to
+Case~A and then to Case~B, preferring a vertex with two black neighbors
+in Case~B. Restriction to any region therefore gives a valid run there.
+Use the opening step if $O$ is empty. In that event there is only one
+region. Otherwise every run starts with $W=0$ and has no opening
+deficit. In particular each region of order $s$ uses at most $(s+2)/6$
+seeds even if it subsequently splits. This proves the bound without
+having to compute $c$ or name the regions.
+
+Each vertex belongs to boundedly many listed neighborhoods and copies
+of $J$, since each is connected and of bounded size in a cubic graph.
+Store the lists of occurrences at each vertex. Maintain lists of the
+applicable reductions and fort moves, the untouched vertices adjacent
+to a touched unobserved vertex, the unobserved vertices with two black
+neighbors, and all unobserved vertices. A new observation changes only
+tests of listed configurations containing that vertex and vertex tests
+within distance two. Stale list entries may simply be discarded when
+encountered. For closure, whenever a vertex becomes observed, queue
+that vertex and its neighbors for a force test. No other vertex can
+have acquired a new force. Each permanent observation thus costs
+constant time in total list and queue operations.
+
+Only Case~A can require a change of seed.
+Stop the trial at the seventh gain or at closure, whichever comes
+first. If it closes at six, inspect the forts incident with these six
+vertices. Any newly isolated fort has four ports among them.
+Undo the trial marks before updating any permanent lists. A required
+replacement is determined by Section~\ref{sec:repair}. Equivalently,
+one can try seeds on the ten vertices there, allowing new observations
+only among those ten and using the actual neighbors in $G$ for every
+force test. The forcing sequences above use only those vertices
+and old observations. The same local test on $X\setminus O$ suffices
+for Lemma~\ref{lem:finish} up to observing all of $X$. In either test,
+the subsequent unrestricted closure is taken only for the chosen seed.
+Thus all trials cost $O(1)$ per step. Initialization, permanent
+observations and writing the seed list take $O(n)$ time and space
+altogether. This time bound is optimal for an explicit list of seeds
+on the equality examples in Section~\ref{sec:sharp}.
+
+For Section~\ref{sec:six}, greedily select disjoint copies of $J$
+from the list, marking their vertices. If four are found use the
+general algorithm. Otherwise, for $n\ge12$, use the prescribed opening
+and proceed directly to the second phase. The list of forts supplies
+the direct-edge test. Scanning all nonbacktracking walks of length at
+most six finds a shortest cycle of length at most six if one exists,
+in linear time by bounded degree. In the $5$-cycle case we can simply
+retry with $u_1,v_3$ if $n=16$ and the first opening with $u_0,v_2$
+does not finish. Only then can the described exception arise, since
+a nonempty remainder has at least four vertices and a remainder of
+order four is a fort of weight two. The extra priority test in
+Case~A depends only on vertices at distance at most two and uses one
+more list.
 
 \section{Equality}\label{sec:sharp}
 
@@ -560,22 +826,220 @@ therefore gives
 \]
 This proves Theorem~\ref{thm:main}. The ratios tend to $1/6$, and every
 one of these examples requires the numerator correction of two at that
-coefficient. The upper bound applies in particular to planar and to
-bridgeless graphs in the stated class. The construction makes no
-sharpness claim for either subclass.
+coefficient.
+
+\subsection{Sharpness at fixed order}\label{sec:fixed}
+
+The tree construction gives equality in one residue class modulo
+twelve. To control the remaining classes, we can increase the order of
+a leaf piece by two without reducing its cost, or put a fort between
+several leaf pieces to require one more seed.
+
+\begin{corollary}
+For every even $n\ge42$, the maximum of $\gp(G)$ over connected cubic
+graphs of order $n$ and girth at least five is $\lfloor(n+2)/6\rfloor$.
+At order $40$ the maximum is six.
+\end{corollary}
+
+\begin{proof}
+Let $B$ be the eight-vertex subgraph of $J$ on its labels and ports.
+The ports have degree two in $B$ and the labels form a fort in any
+completion that adds edges only at the ports. Write
+\[
+       q=\lfloor(n+2)/6\rfloor,\qquad n=6q-2+2r,\qquad r\in\{0,1,2\}.
+\]
+
+\emph{Even $q=2\ell$.}
+Form a second leaf piece $J^+$ by joining the four ports of $B$ to
+four distinct vertices of a disjoint $5$-cycle by a matching.
+The fifth cycle vertex is the attachment $h$. This piece has order
+thirteen. A cycle meeting both parts uses at least two matching edges,
+at least one cycle edge and at least two edges of $B$, since no ports
+are adjacent. Its length is at least five.
+
+Again give $h$ and the exterior for free. A lone seed must lie in $B$
+to meet the fort neighborhood. A label seed observes its direct mate
+and two incident ports. Each of those three vertices has two unobserved
+neighbors, and $h$ has two as well. A port seed observes its two labels
+and its matched cycle vertex $u$. The labels each have two unobserved
+neighbors. If $u$ and $h$ are nonadjacent, no force is possible.
+If they are adjacent, each forces its other cycle neighbor. These
+two new vertices each lack their port and the one remaining cycle
+vertex, so forcing stops. Thus each copy of $J^+$ requires at least two seeds.
+In the tree with $\ell$ leaves replace $r$ of the copies of $J$ by
+$J^+$. The order is $12\ell-2+2r$ and the copies require at least
+$2\ell$ seeds in total.
+
+\emph{Odd $q=2\ell+1$.}
+Start with one central copy of $B$. Among the two opposite pairs of
+ports $\{w,t\}$ and $\{y,z\}$ choose $r$ pairs. For each chosen pair
+add a distinct vertex adjacent to both ports. This creates no short
+cycle. A cycle using just one new vertex has a return path of length
+at least three in $B$ because opposite ports have disjoint label
+pairs. A cycle using both new vertices contains at least the four
+ports and the two new vertices. There are now $4-r$ vertices of
+degree two, one for each new vertex and one for each unpaired port.
+
+Attach one copy of $J$ by a bridge at each of these vertices.
+We have $\ell\ge4-r$ since $12\ell+4+2r=n\ge42$.
+To reach $\ell$ copies, repeatedly subdivide a joining bridge once
+and attach a fresh copy of $J$ at the subdivision vertex by a bridge.
+Each repetition adds twelve vertices. The graph is connected and
+cubic, has girth at least five, and has order
+\[
+    (8+r)+11(4-r)+12\bigl(\ell-(4-r)\bigr)=12\ell+4+2r.
+\]
+The central fort neighborhood is exactly $V(B)$, disjoint from all
+the attached copies. It requires a seed in addition to the $2\ell$
+required in the copies. In both cases Theorem~\ref{thm:main} now
+gives equality.
+
+At order $40$ there is no room for four disjoint copies of $J$,
+so Section~\ref{sec:six} gives the upper bound six. Attaching three
+copies of $J^+$ to a single vertex gives order $40$ and requires
+six seeds.
+\end{proof}
+
+Thus $42$ is the least even threshold for the formula.
+
+\subsection{Bridgeless examples}\label{sec:ring}
+
+The order restriction for bridgeless graphs in Section~\ref{sec:six}
+is necessary. The Petersen graph is bridgeless and has power
+domination number two by the first-seed observation and
+Theorem~\ref{thm:main}. The rings of diamonds of Zhao, Kang and
+Chang~\cite{zhao} require one seed in each four-vertex piece and
+contain triangles. We use a ring of pieces of girth five in which
+each piece requires two seeds even when help arrives from both ends.
+
+Start with a cycle on $0,1,\ldots,13$ in cyclic order and add the chords
+\[
+  \{1,5\},\quad \{2,10\},\quad \{3,8\},\quad
+  \{4,12\},\quad \{6,11\},\quad \{9,13\}.
+\]
+Only $0$ and $7$ still have degree two. The chords form a matching,
+and reflection $i\mapsto-i\bmod 14$ preserves it. Every chord spans
+at least four cycle edges in either direction. A short cycle using
+two chords would have adjacent ends on both sides. This is impossible
+since the partners of $1,\ldots,6$ in order are $5,10,8,12,1,11$,
+no consecutive two of which are adjacent on the cycle. Reflection
+covers the other half.
+
+Arrange $t\ge2$ copies in a ring by joining $7$ in each to $0$ in
+the next. The resulting graph is connected, cubic and bridgeless.
+Every joining edge lies on a cycle through the ring. Such a cycle
+must cross each copy from $0$ to $7$, which are nonadjacent, so the
+girth is at least five.
+
+Two seeds in each copy suffice. Seed $4,9$ and use the forces
+\[
+  13\to0,\quad 12\to11,\quad 8\to7,\quad
+  3\to2,\quad 2\to1,\quad 5\to6.
+\]
+For the converse, the following forts avoid $0,7$, so their closed
+neighborhoods lie in the copy. In each row, every outside neighbor
+has two neighbors in $F$, and the indicated seeds miss $N[F]$.
+\[
+\begin{array}{c@{\qquad}l}
+\text{Seed} & F\\ \hline
+0,1,5,6,7 & \{3,9,10,12\}\\
+2 & \{4,6,8,9,11,12\}\\
+3 & \{1,5,10,11,12,13\}\\
+4 & \{1,2,6,8,9,10,11,13\}
+\end{array}
+\]
+Together with their reflections the rows exclude every single seed.
+Consequently every power dominating set uses at least two seeds per
+copy, giving $\gp(G)=2t=|V(G)|/7$.
+
+We next construct a bridgeless example with power domination number
+$\lfloor n/7\rfloor$ at every even order $n\ge36$. Write $n=14t+2r$
+with $0\le r\le6$. Begin with the ring on $t$ copies.
+
+If $r\ge4$, delete two joining edges and attach the four freed ends
+bijectively to the four ports of a new copy of the eight-vertex graph
+$B$ from Section~\ref{sec:fixed}. Both ends of each resulting chain
+are attached to $B$. Subdivide $2r-8$ distinct attachment edges once
+each and pair the new subdivision vertices by a matching.
+
+If $1\le r\le3$, then $t\ge3$. Add $2r$ vertices by subdividing
+three joining edges with the following numbers of vertices, respectively,
+allowing zero subdivisions. Add a matching on the new vertices.
+\begin{itemize}
+\item For $r=1$ use $(1,1,0)$ and join the two vertices.
+\item For $r=2$ use $(2,1,1)$ and match each vertex on the first
+edge to a different singleton.
+\item For $r=3$ use $(2,2,2)$ and match the three pairs into a
+$6$-cycle.
+\end{itemize}
+For $r=0$ keep the original ring.
+
+All graphs are cubic and bridgeless. Indeed, every connection before
+subdivision is on a cycle, as are the edges of $B$. Subdivision
+preserves this property and every added edge lies on a cycle.
+Among the subdivision vertices alone the only possible cycle has
+length six. A cycle entering a piece must traverse at least two edges
+inside it between distinct terminals or ports. The two edges entering
+and leaving the piece have distinct outside endpoints, so the cycle
+has length at least five.
+
+The original forts still require two seeds per copy. When $B$ is
+present, its four labels form a fort with neighborhood $V(B)$, so
+we need one more. Conversely, after the forces within each original
+copy, the terminals force all subdivision vertices, since there are
+at most two on any joining edge and at most one on an attachment
+edge. The four ports of $B$, when present, are then observed directly
+or forced by the subdivision vertices, whose mates are observed.
+One seed on a label of $B$ suffices since the port pairs form a
+spanning $4$-cycle. The minimum is therefore $2t$ for $r\le3$ and
+$2t+1$ otherwise.
+
+Writing $M(n)$ for the maximum in the bridgeless class at even order
+$n$, we have proved
+\[
+        \lfloor n/7\rfloor\le M(n)\le\lfloor n/6\rfloor
+        \qquad(n\ge36,\ n\text{ even}).
+\]
+
+\section*{Formalization}
+The \doi{10.5281/zenodo.25698416}{archived Lean 4 development}
+proves the four numbered results
+(Theorem~\ref{thm:main}, Proposition~\ref{prop:relative} and
+Lemmas~\ref{lem:finish} and~\ref{lem:exit}).
+It supplies a separate construction on finite vertex tables.
+For any ordering listing each vertex once, \texttt{PD.Work.compute}
+returns a power dominating set of the size guaranteed by
+Theorem~\ref{thm:main} using at most
+$160(n+1)^6$ ticks. The model charges for candidate generation,
+scans, closure rounds and recursive calls. A tick can include a
+fixed query with counting over vertex tables, such as a whole
+forcing round. The bound concerns this cost model. Equality of the
+output with that of the reference search does not give the same time
+bound for evaluating the reference search.
+
+The explicit budget in the archive admits a smaller constant by
+inspection. Put $b=n+1$. Expanding \texttt{PD.Work.price}, the
+allowance per call, gives
+\[
+       8b^5-8b^4+b^3+6b^2+9b-2\le8b^5
+\]
+since $b\ge2$. The budget allows $4n+1$ calls, hence at most $32b^6$
+ticks. This simplification, the results in Sections~\ref{sec:six},
+\ref{sec:fixed} and~\ref{sec:ring}, and the adjacency-list running
+times in Section~\ref{sec:algorithm} are proved here separately.
 
 \paragraph{Finite checks.}
-The accompanying Python program implements the construction and checks
-the resulting seeds by starting them simultaneously in the original
-graph. It also tests the local choices in Lemma~\ref{lem:finish} and
-Section~\ref{sec:repair} on labeled configurations with prescribed
-exterior neighbors, verifies Table~\ref{tab:one}, and compares the
-construction with exact seed enumeration on connected cubic graphs of
-girth at least five through order 16. These checks are supplementary.
-The proof of Theorem~\ref{thm:main} is independent of the program.
+The accompanying Python program checks the seed sets by starting
+them simultaneously in the original graph. It tests local choices
+in Lemma~\ref{lem:finish} and Section~\ref{sec:repair} and checks
+Table~\ref{tab:one}, the obstruction in $J^+$ and the forts in
+Section~\ref{sec:ring}. On connected cubic
+graphs of girth at least five through order 16 it checks both seed-finding
+implementations and computes the exact minimum by enumeration.
+The proofs are independent of these checks.
 
 \section*{Author contributions and use of AI}
-Peiwei Wu and Qian Peng conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+Peiwei Wu and Qian Peng conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting.
 
 \begin{thebibliography}{9}
 
@@ -594,11 +1058,22 @@ T.~W. Haynes, S.~M. Hedetniemi, S.~T. Hedetniemi and M.~A. Henning,
 \doi{10.1137/S0895480100375831}{Domination in graphs applied to electric power networks},
 \emph{SIAM J. Discrete Math.} \textbf{15} (2002), no.~4, 519--529.
 
+\bibitem{hoppen}
+C.~Hoppen and N.~Wormald,
+\doi{10.1016/j.jctb.2016.07.009}{Properties of regular graphs with
+large girth via local algorithms},
+\emph{J. Combin. Theory Ser. B} \textbf{121} (2016), 367--397.
+
 \bibitem{smith}
 L.~A. Smith and I.~V. Hicks,
 \doi{10.1002/net.22056}{New computational approaches for the power
 dominating set problem: Set covering and the neighborhoods of zero
 forcing forts}, \emph{Networks} \textbf{79} (2022), no.~2, 202--219.
+
+\bibitem{zhang}
+Z.~Zhang and R.~Niu,
+\href{https://arxiv.org/abs/2612.21764}{Extremal power domination in claw-free diamond-free cubic graphs},
+arXiv:2612.21764 (2026).
 
 \bibitem{zhao}
 M.~Zhao, L.~Kang and G.~J. Chang,

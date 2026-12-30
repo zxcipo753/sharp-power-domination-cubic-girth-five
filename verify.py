@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Self-contained proof checks and a constructive implementation for Theorem 1.
 
-Run with OMP_NUM_THREADS=1 python3 -IB -W error verify.py
+Run with python3 -B -W error verify.py
 Graphs are dictionaries of sets. power_set accepts integer vertex labels.
 No computations in this file are hypotheses of the analytic proof.
 """
@@ -97,9 +97,9 @@ def residual(g, O):
     return h
 
 
-def four_forts(g, U):
+def four_forts(g, U, order=None):
     # Every pair in a four-fort is within distance two.
-    for a in sorted(U):
+    for a in (sorted(U) if order is None else order):
         local = (g[a] | nbr(g, g[a])) & U
         for xyz in combinations(sorted(x for x in local if x > a), 3):
             F = {a, *xyz}
@@ -144,6 +144,234 @@ def weight(forts, R):
         if used.isdisjoint(X):
             pending.append((i + 1, used | X, value + w))
     return 2 * (best // 2)
+
+
+def five_cycle(g):
+    for a in g:
+        for b in g[a]:
+            for c in g[b] - {a}:
+                for d in g[c] - {b}:
+                    for e in (g[d] - {c}) & g[a]:
+                        return [a, b, c, d, e]
+    return []
+
+
+def opposite_pair(g):
+    """For girth at least six, find two opposite vertices of a six-cycle."""
+    for a in g:
+        ends = set()
+        for x in g[a]:
+            for y in g[x] - {a}:
+                for z in g[y] - {x}:
+                    if z in ends:
+                        return [a, z]
+                    ends.add(z)
+    return []
+
+
+def linear_seeds(g, old=()):
+    """Two phases on adjacency lists indexed by 0,...,n-1.
+
+    The graph and the initial observed set must satisfy the paper's
+    hypotheses. From an empty start the improved openings are automatic.
+    No packing oracle is used.
+    """
+    n = len(g)
+    V = range(n)
+    seen = [False] * n
+    for a in old:
+        seen[a] = True
+    seeds = []
+    U = {v for v in V if not seen[v]}
+    forts = list(four_forts(g, U, (v for v in V if not seen[v])))
+    incident = [[] for _ in V]
+    for F, P in forts:
+        for v in F | P:
+            incident[v].append((F, P))
+
+    def propagate(S, trial=False):
+        # Starting from closure, a new force can only occur at a newly
+        # seen vertex or an observed neighbor of one.
+        new = []
+        for a in S:
+            for v in g[a] | {a}:
+                if not seen[v]:
+                    seen[v] = True
+                    new.append(v)
+        i = 0
+        while i < len(new):
+            a = new[i]
+            i += 1
+            for v in g[a] | {a}:
+                if seen[v]:
+                    left = [u for u in g[v] if not seen[u]]
+                    if len(left) == 1:
+                        u, = left
+                        seen[u] = True
+                        new.append(u)
+                        if trial and len(new) == 7:
+                            return new
+        return new
+
+    def local_seed(T):
+        # Suppress new observations outside T. Every force still checks
+        # all neighbors, including those outside the test region.
+        sources = T | nbr(g, T)
+        for a in sorted(T):
+            marked = (g[a] & T) | {a}
+            size = 0
+            while size < len(marked):
+                size = len(marked)
+                for v in sources:
+                    if seen[v] or v in marked:
+                        left = [u for u in g[v] if not seen[u] and u not in marked]
+                        if len(left) == 1 and left[0] in T:
+                            marked.add(left[0])
+            if marked == T:
+                return a
+        raise AssertionError("no local seed")
+
+    def live(F):
+        return all(not seen[v] for v in F)
+
+    def missing(P):
+        return {v for v in P if not seen[v]}
+
+    def no_piece_opening():
+        for F, P in forts:
+            if len(P) == 4:
+                u, = g[min(P)] - F
+                seeds.append(u)
+                propagate([u])
+                return [local_seed(F | missing(P))]
+            if len(P) == 5:
+                direct = {a for a in F if g[a] & F}
+                cd, = (p for p in P if g[p] & F == F - direct)
+                return [min(direct), cd]
+        v = five_cycle(g)
+        if not v:
+            return opposite_pair(g) or [0]
+        u = [next(iter(g[a] - set(v))) for a in v]
+        if nbr(g, u) & set(u):
+            return [v[0], v[2]]
+        pair = [u[0], v[2]]
+        if n == 16 and len(close(g, seeds=pair)) < n:
+            return [u[1], v[3]]
+        return pair
+
+    # The ten unobserved vertices of a copy can only disappear.
+    # Check h at use time. A fort can become eligible as ports appear.
+    copies = list(pieces(g, forts))
+    reductions = forts.copy()
+    stronger = False
+    if not any(seen) and n >= 12:
+        used, selected = set(), []
+        for h, d, _, _, core in copies:
+            if h not in used and used.isdisjoint(core):
+                used.update(core)
+                used.add(h)
+                selected.extend([h, d])
+                if len(selected) == 8:
+                    break
+        if len(selected) < 8:
+            stronger = n >= 6*len(selected)
+            opening = selected or no_piece_opening()
+            seeds.extend(opening)
+            propagate(opening)
+            reductions.clear()
+            copies.clear()
+    while reductions or copies:
+        if reductions:
+            F, P = reductions.pop()
+            if not live(F):
+                continue
+            R = missing(P)
+            if len(R) > 1:
+                continue
+            S = list(R) if R else [min(F)]
+        else:
+            h, d, v, a, core = copies.pop()
+            if not live(core):
+                continue
+            S = [v, a] if seen[h] else [h, d]
+        seeds.extend(S)
+        for v in propagate(S):
+            reductions.extend(incident[v])
+
+    # Run the remaining regions together. Entries are checked lazily.
+    small = forts.copy()
+    border, two, remaining = list(V), list(V), list(V)
+    priority = list(V) if stronger else []
+
+    def two_touched(v):
+        return (not seen[v] and live(g[v]) and
+                sum(not live(g[x]) for x in g[v]) >= 2)
+
+    def at_border(v):
+        return (not seen[v] and live(g[v]) and
+                any(seen[u] for x in g[v] for u in g[x]))
+
+    def two_black(v):
+        return not seen[v] and sum(seen[u] for u in g[v]) == 1
+
+    def first(stack, test):
+        while stack and not test(stack[-1]):
+            stack.pop()
+        return stack[-1] if stack else None
+
+    def choose(fallback):
+        while small:
+            F, P = small.pop()
+            if not live(F):
+                continue
+            R = missing(P)
+            if len(R) <= 3 or (len(P) == 6 and len(R) == 4):
+                return local_seed(F | R)
+        a = first(priority, two_touched)
+        if a is None:
+            a = first(border, at_border)
+        if a is None:
+            a = first(two, two_black)
+            return fallback if a is None else a
+        trial = propagate([a], trial=True)
+        assert 6 <= len(trial) <= 7
+        target = None
+        if len(trial) == 6:
+            for v in trial:
+                for F, P in incident[v]:
+                    if live(F) and not missing(P):
+                        target = F | set(trial)
+        for v in trial:
+            seen[v] = False
+        return a if target is None else local_seed(target)
+
+    while True:
+        v = first(remaining, lambda u: not seen[u])
+        if v is None:
+            if stronger:
+                assert 6*len(seeds) <= n
+            return set(seeds)
+        a = choose(v)
+        seeds.append(a)
+        for u in propagate([a]):
+            small.extend(incident[u])
+            two.extend(g[u])
+            affected = nbr(g, g[u])
+            border.extend(affected)
+            if stronger:
+                priority.extend(affected)
+
+
+def check_linear(g, old, roots):
+    # Compare the queue algorithm to the full synchronous closure, also
+    # checking the separate budgets of all original components.
+    labels = list(g)
+    ids = {v: i for i, v in enumerate(labels)}
+    fast = linear_seeds(relabel(g), [ids[v] for v in old])
+    S = {labels[i] for i in fast}
+    assert not S.intersection(old) and close(g, old, S) == set(g)
+    assert all(6 * len(S & D) <= len(D) + 2 for D in roots)
+    return S
 
 
 def power_set(g, old=(), audit=False, stats=None):
@@ -226,8 +454,9 @@ def power_set(g, old=(), audit=False, stats=None):
                     for F, P in available:
                         if not trial & F and P <= trial:
                             assert len(P - O) == 4 and len(P) in (4, 5)
-                            s = next(u for u in sorted(F)
-                                     if len(close(g, O, [u]) - O) >= 10)
+                            target = F | (trial - O)
+                            s = next(u for u in sorted((F | P) - O)
+                                     if target <= close(g, O, [u]))
                             name = 'replace'
                             break
                 new = apply([s], R, name)
@@ -254,6 +483,8 @@ def power_set(g, old=(), audit=False, stats=None):
         else:
             assert D <= O and 6 * (len(seeds) - before) <= len(D) + 2
     assert set(g) == close(g, old, seeds)
+    if audit:
+        check_linear(g, old, roots)
     return seeds
 
 
@@ -322,6 +553,8 @@ def check_local():
                 else:
                     assert best == 10
                     rows['replaceable'] += 1
+                if m == 1:
+                    assert len(close(g, O, [t]) - O) == 10
                 if m >= 1 and y == 'ad' and z == 'bc' and (w, t) in (
                         ('ac', 'cd'), ('cd', 'ac'), ('ac', 'bd')):
                     if m == 1 or typ == 2:
@@ -364,15 +597,31 @@ def check_piece():
     assert girth5(g)
 
 
-def tree_of_pieces(leaves):
+def plus_piece(order=None):
+    """The thirteen-vertex piece with a private neighbor at h."""
+    g, P = gadget(2)
+    cycle = ['h'] + ['u' + p for p in (sorted(P) if order is None else order)]
+    for i, v in enumerate(cycle):
+        edge(g, v, cycle[i-1])
+        if i:
+            edge(g, v, v[1:])
+    edge(g, 'h', 'h*')
+    return g, {'h', 'h*'}
+
+
+def add_leaf(g, i, plus=False):
+    part, _ = plus_piece() if plus else piece()
+    for a in part:
+        for b in part[a]:
+            if a < b and 'h*' not in (a, b):
+                edge(g, (i, a), (i, b))
+
+
+def tree_of_pieces(leaves, plus=0):
     # Caterpillar with leaves numbered 0,...,leaves-1.
     g = {}
-    J, _ = piece()
     for i in range(leaves):
-        for a in J:
-            for b in J[a]:
-                if a < b and 'h*' not in (a, b):
-                    edge(g, (i, a), (i, b))
+        add_leaf(g, i, i < plus)
     if leaves == 2:
         edge(g, (0, 'h'), (1, 'h'))
     else:
@@ -382,6 +631,60 @@ def tree_of_pieces(leaves):
         for i, j in enumerate(places):
             edge(g, (i, 'h'), j)
     return relabel(g)
+
+
+def extremal(n):
+    """An extremal example for every even n >= 40 and some smaller n."""
+    if n == 40:
+        return tree_of_pieces(3, plus=3)
+    q, rem = divmod(n+2, 6)
+    r = rem // 2
+    leaves = q // 2
+    if rem % 2 or leaves < (4-r if q % 2 else 2):
+        raise ValueError("order outside the construction")
+    if not q % 2:
+        return tree_of_pieces(leaves, plus=r)
+    g, available = gadget(2)
+    for i, (u, v) in enumerate([('ac', 'bd'), ('ad', 'bc')][:r]):
+        joint = 'joint' + str(i)
+        edge(g, joint, u)
+        edge(g, joint, v)
+        available.difference_update([u, v])
+        available.add(joint)
+    assert len(available) == 4-r
+    for i in range(leaves):
+        if len(available) < leaves-i:
+            # Replace a pending attachment by two pending attachments.
+            joint = 'fork' + str(i)
+            endpoint = min(available)
+            edge(g, endpoint, joint)
+            available.remove(endpoint)
+            available.add(joint)
+            parent = joint
+        else:
+            parent = min(available)
+            available.remove(parent)
+        add_leaf(g, i)
+        edge(g, parent, (i, 'h'))
+    assert not available
+    assert nbr(g, set('abcd')) | set('abcd') == set('abcd') | {'ac', 'ad', 'bc', 'bd'}
+    return relabel(g)
+
+
+def check_orders():
+    for order in permutations(('ac', 'bd', 'ad', 'bc')):
+        g, old = plus_piece(order)
+        assert len(g) == 14 and girth5(g)
+        for v in set(g) - {'h*'}:
+            assert close(g, old, [v]) != set(g)
+    for n in (22, 24, 26, 32, 34, 36, 38, *range(40, 120, 2)):
+        g = extremal(n)
+        assert len(g) == n and cubic(g) and girth5(g)
+        q = 6 if n == 40 else (n+2)//6
+        assert q <= len(power_set(g)) <= (n+2)//6
+        assert len(check_linear(g, (), [set(g)])) == q
+        if n in (24, 26):
+            assert optimum(g, q) == q
 
 
 def generate(n, forbid_short):
@@ -469,7 +772,7 @@ def representatives(n):
 
 
 def residual_checks(stats):
-    """Independently check all simple cubic H of order at most ten,
+    """Independently check all connected simple cubic H of order at most ten,
     testing each choice of blue edges that has no short physical cycle.
     Edge colours count as assignments on a fixed representative."""
     report = {}
@@ -532,6 +835,7 @@ def residual_checks(stats):
                 else:
                     assert n == 10 and any(wins(a | b) for a, b in combinations(stars, 2))
                     counts['two'] += 1
+                    counts['two, blue='+str(bin(bits).count('1'))] += 1
                 # Also exercise the constructive proof on a deterministic
                 # subsample, expanding each blue edge into a boundary vertex
                 # with a private observed neighbor.
@@ -581,131 +885,45 @@ def random_large(stats):
     return tested
 
 
-# Additional tests for graphs built from cliques and cliques minus an edge.
-# Multiedges are separate list entries.
-def component_count(t, E, removed=()):
-    g = {v: set() for v in range(t) if v not in removed}
-    for a, b in E:
-        if a in g and b in g:
-            g[a].add(b)
-            g[b].add(a)
-    return len(list(comps(g, g)))
+def check_high_girth():
+    """Test both higher-girth openings of the structural corollary."""
+    def check(g, has_six):
+        assert cubic(g) and girth5(g)
+        assert bool(opposite_pair(g)) == has_six
+        seeds = linear_seeds(g)
+        assert 6*len(seeds) <= len(g) and close(g, seeds=seeds) == set(g)
+
+    # Bipartite graphs with six-cycles.
+    for k in (7, 8, 11, 14, 17, 20):
+        g = graph((i, k+(i+j) % k) for i in range(k) for j in (0, 1, 3))
+        check(g, True)
+    # In these generalized Petersen graphs each radius-three ball
+    # has the full 1+3+6+12 vertices.
+    for k in (16, 20, 26, 32, 38, 44):
+        g = {}
+        for i in range(k):
+            edge(g, i, (i+1) % k)
+            edge(g, i, i+k)
+            edge(g, i+k, k+(i+6) % k)
+        for v in g:
+            ball = {v}
+            for _ in range(3):
+                ball |= nbr(g, ball)
+            assert len(ball) == 22
+        check(g, False)
 
 
-def is_forest(t, E, S):
-    return (sum(u not in S and v not in S for u, v in E)
-            == t - len(S) - component_count(t, E, S))
-
-
-def pair_method(t, E):
-    E = list(E)
-    ans = set()
-    c = component_count(t, E)
-    while True:
-        for i, j in combinations(range(len(E)), 2):
-            overlap = set(E[i]) & set(E[j])
-            if overlap:
-                trial = [e for k, e in enumerate(E) if k not in (i, j)]
-                if component_count(t, trial) == c:
-                    E = trial
-                    ans.add(min(overlap))
-                    break
-        else:
-            break
-    while True:
-        for i, (a, _) in enumerate(E):
-            trial = E[:i] + E[i+1:]
-            if component_count(t, trial) == c:
-                ans.add(a)
-                E = trial
-                break
-        else:
-            return ans
-
-
-def skeletons(degrees):
-    # In increasing order at each vertex, list its as yet unpaired
-    # incidences to later vertices, allowing repetition.
-    d = list(degrees)
-    E = []
-
-    def visit(i, start):
-        if i == len(d):
-            if component_count(i, E) == 1:
-                yield list(E)
-            return
-        if d[i] == 0:
-            yield from visit(i+1, i+2)
-            return
-        for j in range(start, len(d)):
-            if d[j]:
-                E.append((i, j))
-                d[i] -= 1
-                d[j] -= 1
-                yield from visit(i, j)
-                d[i] += 1
-                d[j] += 1
-                E.pop()
-
-    yield from visit(0, 1)
-
-
-def check_blocks(r, t, b, E):
-    g, terminals = {}, []
-    for i in range(t+b):
-        for x, y in combinations(range(r + (i >= t)), 2):
-            if i < t or (x, y) != (0, 1):
-                edge(g, (i, x), (i, y))
-        terminals.append([(i, x) for x in range(r if i < t else 2)])
-    for i, j in E:
-        edge(g, terminals[i].pop(), terminals[j].pop())
-    assert not any(terminals) and all(len(N) == r for N in g.values())
-    Q = [(i, j) for i, j in E if max(i, j) < t]
-    f = next(k for k in range(t+1)
-             if any(is_forest(t, Q, S) for S in combinations(range(t), k)))
-    assert optimum(g, b+f) == b+f
-    p = r//2 + 1
-    groups = [set() for _ in range(p)]
-    for i in range(t):
-        group = next(C for C in groups
-                     if sum((x == i and y in C) or (y == i and x in C)
-                            for x, y in Q) <= 1)
-        group.add(i)
-    S = set(range(t)) - max(groups, key=len)
-    assert is_forest(t, Q, S)
-    assert len(S) <= t-(t+p-1)//p and b+len(S) <= 2*(b+f)
-    choices = [S]
-    if r == 3:
-        approx = pair_method(t, Q)
-        assert is_forest(t, Q, approx) and 2*len(approx) <= 3*f
-        choices.append(approx)
-    for chosen in choices:
-        seeds = {(u, 0) for u in chosen} | {(u, 2) for u in range(t, t+b)}
-        assert close(g, (), seeds) == set(g)
-    return b+f
-
-
-def block_tests():
-    n = 0
-    for r in (3, 4):
-        for k in range(2, 5):
-            for t in range(k+1):
-                b = k-t
-                for E in skeletons([r]*t + [2]*b):
-                    check_blocks(r, t, b, E)
-                    n += 1
-    for r in (3, 4, 5, 6):
-        p = r//2+1
-        t = p*(1+r%2)
-        E = list(combinations(range(p), 2))*2
-        if r % 2:
-            E = E + [(x+p, y+p) for x, y in E] + [(i, i+p) for i in range(p)]
-        assert check_blocks(r, t, 0, E) == t-t//p
-    for j in range(1, 6):
-        g = graph([(i, i+1) for i in range(j-1)]
-                  + [(i, i+a*j) for i in range(j) for a in (1, 2)])
-        assert optimum(g, j) == j
-    return n
+def check_separate():
+    """Two residual K4s, each with its own fort and its own budget."""
+    part, P = gadget(2)
+    g = {(i, a): {(i, b) for b in N}
+         for i in (0, 1) for a, N in part.items()}
+    for p in P:
+        edge(g, (0, p), (1, p))
+    old = {v for v, (_, a) in enumerate(g) if a in P}
+    g = relabel(g)
+    assert cubic(g) and girth5(g) and close(g, old) == old
+    assert len(power_set(g, old, audit=True)) == 2
 
 
 def check_branching():
@@ -790,77 +1008,158 @@ def targeted(stats):
     assert stats['fort-1']
 
 
-def twin_start(g):
-    # Auxiliary general-graph test. Use a minimal edge cover on the
-    # nonisolated classes of size at least two.
-    rest = set(g)
-    groups = {}
-    while rest:
-        a = min(rest)
-        C = {b for b in rest if g[b] - {a} == g[a] - {b}}
-        rest -= C
-        if len(C) >= 2:
-            groups[a] = C
-    heavy = set().union(*groups.values())
-    E = [(a, b) for a, b in combinations(groups, 2) if b in g[a]]
-    ends = {x for e in E for x in e}
-    S = set()
-    for a in set(groups) - ends:
-        if groups[a] == set(g):
-            S.add(a)
-        else:
-            S.add(min(g[a] - heavy))
-    for e in list(E):
-        if all(any(x in f for f in E if f != e) for x in e):
-            E.remove(e)
-    stars = graph(E)
-    for star in comps(stars, ends):
-        if len(star) == 2 and min(len(groups[a]) for a in star) == 2:
-            S.add(min(a for a in star if len(groups[a]) == 2))
-        else:
-            a = max(star, key=lambda v: len(stars[v]))
-            S.update((a, min(stars[a])))
-    observed = S | nbr(g, S)
-    assert len(observed) >= 3*len(S)
-    assert all(len(C - observed) <= 1 for C in groups.values())
-    O = close(g, (), S)
-    while O != set(g):
-        for v in g:
-            post = close(g, O, [v])
-            if len(post-O) >= 3:
-                S.add(v)
-                O = post
+def check_barriers():
+    """Independently certify failure via forts, without running forces.
+
+    With h and the exterior free, each possible seed must miss the
+    neighborhood of some fort among the still hidden vertices.
+    """
+    for g, old in (piece(), plus_piece()):
+        hidden = sorted(set(g) - old)
+        possible = set(g) - {'h*'}
+        for size in range(1, len(hidden) + 1):
+            for labels in combinations(hidden, size):
+                F = set(labels)
+                P = nbr(g, F) - F
+                if all(len(g[p] & F) >= 2 for p in P):
+                    possible.intersection_update(F | P)
+            if not possible:
                 break
-        else:
-            raise AssertionError('greedy phase stuck')
-    assert close(g, (), S) == set(g) and 3*len(S) <= len(g)
+        assert not possible
 
 
-def general_checks():
-    answer = {}
-    for n in range(3, 7):
-        count = 0
-        E = list(combinations(range(n), 2))
-        for mask in range(1 << len(E)):
-            g = graph(e for i, e in enumerate(E) if mask & (1 << i))
-            if len(g) == n and len(list(comps(g, g))) == 1:
-                twin_start(g)
-                count += 1
-        answer[n] = count
-    return answer
+def bridgeless_ring(t):
+    """The bridgeless graph of order 14t in Section 8.2."""
+    if t < 2:
+        raise ValueError("at least two copies are needed")
+    g = {}
+    for j in range(t):
+        a = 14*j
+        for i in range(14):
+            edge(g, a+i, a+(i+1) % 14)
+        for x, y in [(1, 5), (2, 10), (3, 8), (4, 12), (6, 11), (9, 13)]:
+            edge(g, a+x, a+y)
+        edge(g, a+7, (a+14) % (14*t))
+    return g
+
+
+def bridgeless_example(n):
+    """The bridgeless construction for every even order at least 36."""
+    if n < 36 or n % 2:
+        raise ValueError("expected an even order at least 36")
+    t, extra = divmod(n, 14)
+    g = bridgeless_ring(t)
+    ends = [(14*i+7, 14*((i+1) % t)) for i in range(t)]
+    fresh = 14*t
+
+    def cut(a, b):
+        g[a].remove(b)
+        g[b].remove(a)
+
+    if extra >= 8:
+        part, ports = gadget(2)
+        ids = {a: fresh+i for i, a in enumerate(sorted(part))}
+        g.update({ids[a]: {ids[b] for b in part[a]} for a in part})
+        fresh += 8
+        freed = []
+        for a, b in ends[:2]:
+            cut(a, b)
+            freed.extend([a, b])
+        ends = list(zip(freed, sorted(ids[p] for p in ports)))
+        for a, b in ends:
+            edge(g, a, b)
+        times = [1]*(extra-8)
+        pairs = [(i, i+1) for i in range(0, extra-8, 2)]
+    else:
+        times, pairs = {
+            0: ([], []),
+            2: ([1, 1], [(0, 1)]),
+            4: ([2, 1, 1], [(0, 2), (1, 3)]),
+            6: ([2, 2, 2], [(1, 2), (3, 4), (5, 0)]),
+        }[extra]
+    v = fresh
+    for (a, b), count in zip(ends, times):
+        cut(a, b)
+        for _ in range(count):
+            edge(g, a, v)
+            a, v = v, v+1
+        edge(g, a, b)
+    for x, y in pairs:
+        edge(g, fresh+x, fresh+y)
+    assert v == n
+    return g
+
+
+def check_ring():
+    rows = [
+        ({0, 1, 5, 6, 7}, {3, 9, 10, 12}),
+        ({2}, {4, 6, 8, 9, 11, 12}),
+        ({3}, {1, 5, 10, 11, 12, 13}),
+        ({4}, {1, 2, 6, 8, 9, 10, 11, 13}),
+    ]
+    for n in (28, *range(36, 84, 2), 98):
+        t, extra = divmod(n, 14)
+        g = bridgeless_ring(t) if n == 28 else bridgeless_example(n)
+        assert cubic(g) and girth5(g)
+        for a in g:
+            for b in list(g[a]):
+                if a < b:
+                    g[a].remove(b)
+                    g[b].remove(a)
+                    assert len(list(comps(g, g))) == 1
+                    edge(g, a, b)
+        seeds = {a+i for a in range(0, 14*t, 14) for i in (4, 9)}
+        if extra >= 8:
+            # The four labels of B in the sorted order of gadget(2).
+            part, _ = gadget(2)
+            F = {14*t+i for i, a in enumerate(sorted(part)) if len(a) == 1}
+            P = nbr(g, F) - F
+            assert F | P == set(range(14*t, 14*t+8))
+            assert all(len(g[p] & F) == 2 for p in P)
+            seeds.add(min(F))
+        assert len(seeds) == n//7
+        assert close(g, seeds=seeds) == set(g)
+        observed = seeds | nbr(g, seeds)
+        for a in range(0, 14*t, 14):
+            block = set(range(a, a+14))
+            rejected = set()
+            for choices, labels in rows:
+                for sign in (-1, 1):
+                    F = {a+(sign*i) % 14 for i in labels}
+                    P = nbr(g, F) - F
+                    assert all(len(g[p] & F) == 2 for p in P)
+                    S = {a+(sign*i) % 14 for i in choices}
+                    assert F | P <= block and S.isdisjoint(F | P)
+                    rejected.update(S)
+            assert rejected == block
+            for x, y in [(13, 0), (12, 11), (8, 7), (3, 2), (2, 1), (5, 6)]:
+                assert a+x in observed and g[a+x] - observed == {a+y}
+                observed.add(a+y)
+        assert close(g, observed) == set(g)
+        fast = linear_seeds(g)
+        assert n//7 <= len(fast) <= n//6 and close(g, seeds=fast) == set(g)
+        if n == 28:
+            assert optimum(g, 4) == 4
 
 
 def main():
+    check_ring()
+    print('Bridgeless rings, forces and fort certificates passed.', flush=True)
     local = check_local()
     assert local == Counter(fort=98, replaceable=200, exception=8)
     print('Local labelled configurations:', dict(local), flush=True)
     check_piece()
+    check_orders()
+    check_high_girth()
+    print('Girth-six and higher-girth openings passed.', flush=True)
+    print('Leaf extension and fixed-order constructions passed.', flush=True)
     check_extra_port_edges()
     check_branching()
     stats = Counter()
     targeted(stats)
-    print('Connected labelled general graphs:', general_checks(), flush=True)
-    print('Small labelled block skeletons:', block_tests(), flush=True)
+    check_separate()
+    check_barriers()
+    print('Separate components and independent fort obstructions passed.', flush=True)
     for leaves in range(2, 15):
         g = tree_of_pieces(leaves)
         assert cubic(g) and girth5(g) and len(g) == 12*leaves-2
@@ -874,6 +1173,7 @@ def main():
     assert len(g) == 4318 and cubic(g) and girth5(g)
     seeds = power_set(g, audit=False)
     assert len(seeds) == 720 and close(g, seeds=seeds) == set(g)
+    assert len(check_linear(g, (), [set(g)])) == 720
     print('360 leaves: 4318 vertices, 720 seeds, full closure (audit=False).', flush=True)
     print('Residual component counts:', residual_checks(stats), flush=True)
     print('Larger test graphs (two starts each):', random_large(stats), flush=True)
