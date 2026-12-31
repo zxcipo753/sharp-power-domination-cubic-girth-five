@@ -1,10 +1,16 @@
 # A sharp bound for power domination in cubic graphs of girth at least five
 
 [Peiwei Wu](https://orcid.org/0009-0008-3096-1669) and [Qian Peng](https://orcid.org/0009-0009-2486-2485)  
-Correspondence to [Qian Peng](mailto:qianpeng@student.unimelb.edu.au)  
+Sole corresponding author Qian Peng <qianpeng@student.unimelb.edu.au>  
 December 28, 2026; expanded December 30, 2026
 
 [Manuscript](main.pdf) · [Manuscript source](main.tex) · [Algorithms and checks](verify.py) · [Citation](CITATION.cff) · [Zenodo record](https://doi.org/10.5281/zenodo.25696642)
+
+## Stage-2 release note · v1.1.1
+
+The update from `v1.1.0` to `v1.1.1` extends the Lean proofs to the correction and fixed-order corollaries. It also gives separate work bounds for the general finite-table search and the algorithm for supplied ring decompositions.
+
+The companion file is `power-domination-cubic-g5-lean4-e2e-v111.tar.gz`. The [Zenodo concept DOI](https://doi.org/10.5281/zenodo.25696642) groups the earlier records [v1.0.1](https://doi.org/10.5281/zenodo.25698416) and [v1.1.0](https://doi.org/10.5281/zenodo.25780740).
 
 ## Result
 
@@ -52,9 +58,9 @@ Both implementations are checked by starting their seeds simultaneously. The sma
 
 ## Formalization
 
-The [archived Lean 4 companion](https://doi.org/10.5281/zenodo.25698416) covers the four numbered results. Its entry points are `PD.sharp_bound`, `PD.component_bound`, `PD.finish` and `PD.exit_lemma`. The archive's `SCOPE.md` describes the definitions, cost model and replay procedure.
+The companion proves the four numbered statements and both unnumbered corollaries. The main interfaces are `PD.theorem_one`, `PD.proposition_two`, `PD.lemma_three`, `PD.lemma_four`, `PD.corollary_six` and `PD.corollary_eight`. The statement map and replay instructions are in `SCOPE.md` and `README.md` inside the bundle.
 
-The separate finite-table search `PD.Work.compute` uses at most $160(n+1)^6$ abstract ticks by the archived theorem. A tick can include a fixed counting query on vertex tables. The bound does not count machine instructions or certify the cost of evaluating the equal-output reference term `PD.algorithm`. The manuscript's arithmetic simplification to $32(n+1)^6$, the results in Sections 6.1, 8.1 and 8.2, the adjacency-list running times and the Python checks are outside that archive's scope.
+`PD.Tables.polynomial` proves that `PD.Tables.compute` returns a set within the bound using at most $4096(n+1)^9$ indexed finite-table operations. For a supplied binary decomposition over seven tiles, `PD.Rings.linear_ring` proves optimality and a work bound of $3n-14$ ticks. Its girth conclusion assumes nonadjacent terminals in the right subtree. `PD.Rings.linear_all_orders` meets this condition at every even order from 36 onward. The general adjacency-list time and space bounds in Section 7 and the finite checks in `verify.py` remain outside Lean.
 
 ## Typesetting
 

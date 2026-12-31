@@ -1002,41 +1002,40 @@ $n$, we have proved
 \]
 
 \section*{Formalization}
-The \doi{10.5281/zenodo.25698416}{archived Lean 4 development}
-proves the four numbered results
-(Theorem~\ref{thm:main}, Proposition~\ref{prop:relative} and
-Lemmas~\ref{lem:finish} and~\ref{lem:exit}).
-It supplies a separate construction on finite vertex tables.
-For any ordering listing each vertex once, \texttt{PD.Work.compute}
-returns a power dominating set of the size guaranteed by
-Theorem~\ref{thm:main} using at most
-$160(n+1)^6$ ticks. The model charges for candidate generation,
-scans, closure rounds and recursive calls. A tick can include a
-fixed query with counting over vertex tables, such as a whole
-forcing round. The bound concerns this cost model. Equality of the
-output with that of the reference search does not give the same time
-bound for evaluating the reference search.
+The \doi{10.5281/zenodo.25696642}{archived Lean 4 development}
+proves Theorem~\ref{thm:main}, Proposition~\ref{prop:relative},
+Lemmas~\ref{lem:finish} and~\ref{lem:exit}, and both unnumbered
+corollaries in Sections~\ref{sec:six} and~\ref{sec:fixed}.
+The proof of the fixed-order result includes the upper bound and
+a matching example at order $40$.
 
-The explicit budget in the archive admits a smaller constant by
-inspection. Put $b=n+1$. Expanding \texttt{PD.Work.price}, the
-allowance per call, gives
+For the algorithmic part of Theorem~\ref{thm:main},
+\texttt{PD.Tables.polynomial} proves that, given a list of all
+vertices without repetition, \texttt{PD.Tables.compute} returns a
+power dominating set of size at most $\lfloor(n+2)/6\rfloor$
+using at most $4096(n+1)^9$ operations in the indexed finite-table
+model. This model charges for full scans of vertex tables, including
+the scans used to compute closure.
+
+For rings supplied as two binary trees over seven fixed tiles,
+\texttt{PD.Rings.linear\_ring} proves that the output is an optimal
+seed list. With $L$ leaves in total, the work $T$ in the ring model
+satisfies
 \[
-       8b^5-8b^4+b^3+6b^2+9b-2\le8b^5
+                   T+14=26L+8\gp(G)\le 3n .
 \]
-since $b\ge2$. The budget allows $4n+1$ calls, hence at most $32b^6$
-ticks. This simplification, the results in Sections~\ref{sec:six},
-\ref{sec:fixed} and~\ref{sec:ring}, and the adjacency-list running
-times in Section~\ref{sec:algorithm} are proved here separately.
+This bound assumes that the decomposition is given. The general
+adjacency-list implementations in Section~\ref{sec:algorithm},
+including the $O(n)$ time and space bounds, lie outside the formal proof.
 
 \paragraph{Finite checks.}
-The accompanying Python program checks the seed sets by starting
-them simultaneously in the original graph. It tests local choices
-in Lemma~\ref{lem:finish} and Section~\ref{sec:repair} and checks
-Table~\ref{tab:one}, the obstruction in $J^+$ and the forts in
-Section~\ref{sec:ring}. On connected cubic
-graphs of girth at least five through order 16 it checks both seed-finding
-implementations and computes the exact minimum by enumeration.
-The proofs are independent of these checks.
+The Python tests in \texttt{verify.py} lie outside the formal proof.
+They start the returned seeds simultaneously in the original
+graph, test the local choices in Lemma~\ref{lem:finish} and
+Section~\ref{sec:repair}, and check Table~\ref{tab:one}, the obstruction
+in $J^+$ and the forts in Section~\ref{sec:ring}. On connected cubic
+graphs of girth at least five through order 16 they test both
+implementations and compute the exact minimum by enumeration.
 
 \section*{Author contributions and use of AI}
 Peiwei Wu and Qian Peng conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting.
