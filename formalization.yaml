@@ -1,0 +1,202 @@
+version: v0.4
+project:
+  name: "A sharp bound for power domination in cubic graphs of girth at least five"
+  authors:
+    - name: Peiwei Wu
+    - name: Qian Peng
+      orcid: "0009-0009-2486-2485"
+  responsible_maintainers:
+    - Qian Peng
+  license: MIT
+  license_note: >-
+    The authors Peiwei Wu and Qian Peng expressly release the Lean 4
+    formalization in this repository (both the adapted deposited modules and
+    the comparison interface files) under the MIT License in LICENSE; the
+    companion Zenodo deposit remains under CC BY 4.0.
+  description: >-
+    Seeds observe themselves and their neighbors. An observed vertex can
+    then force its sole unobserved neighbor. The minimum number γ_P(G) of
+    seeds that observe all vertices satisfies 6γ_P(G) ≤ n + 2 for every
+    finite connected simple cubic graph of girth at least five on n vertices.
+    For each integer ℓ ≥ 2 there is such a graph of order 12ℓ − 2 with γ_P(G) = 2ℓ.
+    Given decidable vertex equality and adjacency and any list vs containing
+    every vertex exactly once, PD.Work.compute returns a power dominating set
+    of size at most ⌊(n + 2)/6⌋. The bound (PD.Work.compute G vs).ticks ≤ 160(n+1)^6
+    applies only to the eager work counter for materialized tables, with local
+    reuse of candidate lists. PD.Scan.check inside PD.algorithm can enumerate
+    all 2^n vertex subsets. The tick bound excludes that search, compiled
+    runtime and the paper's optimized O(n^3) implementation.
+    For observations closed under forcing with an observed neighbor at each
+    observed vertex, each residual component of order s can be observed using
+    at most ⌊(s + 2)/6⌋ additional seeds in that component.
+    In such a state, for a fort of four unobserved labels, one unobserved seed
+    in its closed neighborhood makes that neighborhood interior if at most three ports are
+    unobserved, or if exactly four are unobserved and the labels are independent.
+    Assuming the bound for every smaller component at every sound state of
+    the same graph, the single-exit lemma proves it for a component containing
+    such a fort with one missing port or an entirely unobserved copy of the
+    eleven-vertex piece J. Two supporting results certify symmetry and
+    looplessness of J's adjacency table.
+    The tracked Lean sources contain 0 uses of decide +kernel and 0 references
+    to Lean.ofReduceBool.
+classification:
+  arxiv: [math.CO, cs.DM]
+  msc2020: [05C69, 05C35, 05C85]
+sources:
+  - type: paper
+    title: "A sharp bound for power domination in cubic graphs of girth at least five"
+    authors: [Peiwei Wu, Qian Peng]
+    id: "doi:10.5281/zenodo.25698416"
+    location: "Zenodo v1.0.1, 28 December 2026, §§1–7, Theorem 1, Proposition 2, Lemmas 3 and 4, Figure 1"
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      The mathematical source for all four statements, including the construction,
+      the local reductions and the infinite equality family. Version 1.0.1 adds
+      the Lean archive to the unchanged manuscript cited there as v1.0.0
+      (10.5281/zenodo.25696643). The concept DOI is 10.5281/zenodo.25696642.
+      The formal work model and proof differences are specified below and
+      in the README. Novelty and priority have not been established.
+  - type: paper
+    title: "Domination in graphs applied to electric power networks"
+    authors: ["T. W. Haynes", "S. M. Hedetniemi", "S. T. Hedetniemi", "M. A. Henning"]
+    id: "doi:10.1137/S0895480100375831"
+    location: "SIAM Journal on Discrete Mathematics 15(4), 519–529 (2002)"
+    relationship: background
+    note: >-
+      Their electric network model monitors vertices and edges. Wu and Peng
+      cite it for motivation in §1. The formalization uses Wu and Peng's
+      vertex observation rules and imports no electric network theorem.
+  - type: paper
+    title: "Power domination in graphs"
+    authors: ["M. Zhao", "L. Kang", "G. J. Chang"]
+    id: "doi:10.1016/j.disc.2006.03.037"
+    location: "Discrete Mathematics 306(15), 1812–1816 (2006), §3, Theorem 5"
+    relationship: background
+    note: "The n/4 estimate is for connected claw-free cubic graphs. Every vertex in the present class centers an induced claw, so this comparison in §1 cannot supply the bound."
+  - type: paper
+    title: "Generalized power domination in regular graphs"
+    authors: ["P. Dorbec", "M. A. Henning", "C. Löwenstein", "M. Montassier", "A. Raspaud"]
+    id: "doi:10.1137/120891356"
+    location: "SIAM Journal on Discrete Mathematics 27(3), 1559–1574 (2013), Theorem 2.1"
+    relationship: background
+    note: "At k = 1 the bound is n/4 for connected cubic graphs except K₃,₃, which contains a four-cycle. Wu and Peng improve this to (n + 2)/6 under the girth restriction by a separate residual-component argument."
+  - type: paper
+    title: "Power domination in cubic graphs and Cartesian products"
+    authors: ["S. E. Anderson", "K. Kuenzel"]
+    id: "doi:10.1016/j.disc.2022.113113"
+    location: "Discrete Mathematics 345(11), 113113 (2022), Theorem 2"
+    relationship: background
+    note: "The sharp n/6 estimate concerns claw-free, diamond-free cubic graphs. For the comparison we restrict to connected graphs of order at least six. The class here is disjoint and requires the extra two in the numerator. No bound or construction from that class enters the proof."
+  - type: paper
+    title: "New computational approaches for the power dominating set problem: Set covering and the neighborhoods of zero forcing forts"
+    authors: ["L. A. Smith", "I. V. Hicks"]
+    id: "doi:10.1002/net.22056"
+    location: "Networks 79(2), 202–219 (2022)"
+    relationship: background
+    note: >-
+      Section 3 mentions the covering formulation as context for fort neighborhoods.
+      The development uses the four-label structure and disjoint weighted packing
+      of Wu and Peng. It neither invokes the covering characterization nor implements
+      the set cover optimization algorithm.
+related_formalizations:
+  - id: "doi:10.5281/zenodo.25698416"
+    relationship: builds-on
+    note: >-
+      The same release includes power-domination-cubic-g5-lean4-v101.tar.gz.
+      This repository adapts the finite proofs in Power.Sharp and Power.Strategy
+      and the decision instances in Power.Flood and Power.Search. It adds a
+      self-contained statement module, a proof re-export and registry configuration.
+      The four numbered claims and the graph and certificate tables are unchanged.
+      The authors Peiwei Wu and Qian Peng explicitly release this Lean 4
+      formalization repository (both the adapted deposited modules and the added
+      comparison files) under the MIT License in LICENSE; Creative Commons
+      Attribution 4.0 International (CC BY 4.0) covers the companion Zenodo
+      deposit.
+automation:
+  methods:
+    - method: manual
+      tool_setup: >-
+        Peiwei Wu and Qian Peng shaped the research program, mathematics and
+        proof strategy and reviewed the manuscript and formalization scope.
+    - method: agent
+      tool_setup: >-
+        The authors credit Antigravity and Codex with proof exploration, Lean 4
+        formalization, verification scripting and manuscript drafting. Codex
+        prepared the statement interface and metadata, revised the finite proofs
+        and decision instances, and performed a static audit.
+    - method: other
+      tool_setup: >-
+        For the graph J, fin_cases fixes one vertex at a time and plain decide
+        checks its adjacency and single-seed certificate. For the fort strategy,
+        plain decide checks the direct-edge matching condition. Case splits
+        on opposite edges leave six port flags for each remaining check.
+        Other proofs use omega, grind and ring_nf.
+review:
+  status: "agent-reviewed (Colab Comparator passed with sandbox disabled)"
+  reviewers: [Codex]
+  notes: >-
+    Codex compared all six statements with the manuscript and proof sources
+    and independently checked finite cases. The authors reviewed the manuscript
+    and formalization scope. The supplied Colab run of lake comparator --paranoid
+    is attributed to commit 419dff3057479398742aa70f295f9ff3f6486791.
+    Both builds and Comparator exited 0. All six kernels accepted the solution.
+    Lean paranoid, NanoDa and Lean default reported acceptance without counts.
+    lean4lean checked 7,591 declarations. Both con-leche and con-ron accepted
+    7,594 declarations with --verified.
+    The log warns that the sandbox was disabled and the run is untrustworthy.
+    It does not print the SHA or command line. The Zenodo replay covers the
+    original archive. The authors confirm MIT licensing for this Lean 4
+    repository. No fresh kernel run on the documentation revision,
+    independent peer review, protected Palomar verification or registration
+    is claimed.
+scope:
+  theorem_names: [PD.sharp_bound, PD.component_bound, PD.finish, PD.exit_lemma, PD.piece_symm, PD.piece_loopless]
+  permitted_axioms: [propext, Classical.choice, Quot.sound]
+  graph_helpers: >-
+    PD.piece_symm proves that each edge in PD.nbr occurs in both directions.
+    PD.piece_loopless proves that no vertex lists itself. These two additional
+    Comparator targets supply the proof fields of PD.piece for Figure 1.
+  graph_model: >-
+    Vertices have type Type with Fintype in the compared results. SimpleGraph
+    supplies symmetry and looplessness. High excludes triangles and simple
+    four-cycles. Cubic specifies exactly three neighbors. Connectedness is
+    assumed for Theorem 1 and Proposition 2. Lemmas 3 and 4 are local.
+    The first three declarations use decidable equality, and the first
+    conjunct of Theorem 1 uses decidable adjacency. Execution requires computable
+    instances. The equality family is existential and includes ℓ = 2.
+  local_hypotheses: >-
+    Sound includes the empty state. Components are minimal nonempty unobserved
+    regions closed under direct adjacency and links through an observed vertex.
+    In PD.finish the independent-vertex hypothesis PD.Independent G F means no
+    two of the four unobserved labels are adjacent. It applies only at exactly
+    four missing ports. There is no independence restriction on the output seeds.
+    PD.exit_lemma requires the bound for every smaller component at every sound
+    state of the same graph. Its alternatives are a four-label fort in the
+    component with exactly one missing port or an edge-preserving injection of
+    the whole piece J into the component.
+  proof_variations: >-
+    The solver inducts on fuel, charges crossing incidences to smaller components
+    and transports arbitrary disjoint packings backwards. Finite case analysis
+    supplies the fort move. The equality construction joins rooted graphs by
+    bridges and proves both bounds without invoking the universal estimate.
+  cost_model: >-
+    Only (PD.Work.compute G vs).ticks is bounded by 160(n+1)^6. Materialization
+    and memoization refer to reusing the preceding list at each candidate arity
+    and charging explicit table operations. No global cache is assumed.
+    PD.Work.polynomial_time proves equality of the returned Output with PD.algorithm.
+    Two universal tests in PD.Scan.check inside PD.algorithm can enumerate
+    all 2^n vertex subsets. Equality of values transfers no time guarantee.
+known_gaps:
+  - >-
+    The bound (PD.Work.compute G vs).ticks ≤ 160(n+1)^6 covers the eager
+    table model only. PD.Scan.check inside PD.algorithm can enumerate all
+    2^n vertex subsets. Its runtime has no such guarantee. Compiled runtime,
+    machine instruction counts, memory bounds and the paper's optimized
+    O(n^3) implementation are outside the verification.
+  - >-
+    The counts of 0 uses of decide +kernel and 0 references to Lean.ofReduceBool
+    describe the tracked Lean sources. They do not establish the transitive
+    axiom dependencies of a new build.
+  - "No assertion of sharpness restricted to planar or bridgeless graphs, or of a classification of all equality graphs."
+  - "The Table 1 certificates need only proper closed supersets. Exact least-closure rows, the supplementary Python program and graph censuses are outside the compared claims."

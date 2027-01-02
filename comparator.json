@@ -1,0 +1,17 @@
+{
+  "challenge_module": "PowerChallenge",
+  "solution_module": "PowerSolution",
+  "theorem_names": [
+    "PD.sharp_bound",
+    "PD.component_bound",
+    "PD.finish",
+    "PD.exit_lemma",
+    "PD.piece_symm",
+    "PD.piece_loopless"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

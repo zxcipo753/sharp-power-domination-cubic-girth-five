@@ -1,0 +1,32 @@
+name = "Power"
+version = "0.1.0"
+defaultTargets = ["Power", "PowerSolution"]
+moreLeanArgs = ["-j", "6"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+[[lean_lib]]
+name = "Power"
+
+[lean_lib.leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "PowerSolution"
+
+[lean_lib.leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "PowerChallenge"
+
+[lean_lib.leanOptions]
+warningAsError = false
+weak.warn.sorry = false
